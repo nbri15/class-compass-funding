@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf with context %}
+{% block content %}
+<div class="d-flex justify-content-between"><h1 class="h4">Research task queue</h1>
+<form method="post" action="{{ url_for('research.coverage_audit') }}">{{ csrf() }}<button class="btn btn-sm btn-outline-primary">Run coverage auditor (creates tasks for gaps)</button></form></div>
+<div class="mb-2 small">{% for s in ['queued','running','awaiting_import','completed','failed','cancelled'] %}<a class="me-2" href="{{ url_for('research.tasks', status=s) }}">{{ s }}</a>{% endfor %}<a href="{{ url_for('research.tasks') }}">all</a></div>
+<div class="row g-3"><div class="col-lg-8"><div class="card p-2"><table class="table table-sm mb-0">
+<tr><th>#</th><th>Task</th><th>Agent</th><th>Status</th><th>Tries</th><th></th></tr>
+{% for t in rows %}<tr><td>{{ t.id }}</td><td>{{ t.title }}<div class="small-muted">{{ t.instructions or '' }}</div>{% if t.last_error %}<div class="small text-danger">{{ t.last_error }}</div>{% endif %}</td>
+<td class="small">{{ t.agent.name }}</td><td><span class="badge text-bg-{{ {'failed':'danger','completed':'success','awaiting_import':'info','queued':'secondary'}.get(t.status,'light') }}">{{ t.status }}</span></td><td class="small">{{ t.attempts }}/{{ t.max_attempts }}</td>
+<td class="text-nowrap">
+<a class="btn btn-sm btn-primary" href="{{ url_for('research.agent_prompt', aid=t.agent_id, task=t.id) }}">Prompt</a>
+{% for act, lbl in [('run','Run'),('requeue','Requeue'),('cancel','Cancel'),('complete','Done')] %}
+{% if (act=='run' and t.status=='queued') or (act=='requeue' and t.status in ['failed','cancelled']) or (act in ['cancel','complete'] and t.status in ['queued','awaiting_import']) %}
+<form class="d-inline" method="post" action="{{ url_for('research.task_action', tid=t.id, action=act) }}">{{ csrf() }}<button class="btn btn-sm btn-outline-secondary">{{ lbl }}</button></form>{% endif %}{% endfor %}
+{% if t.status=='failed' and not t.alert_acknowledged %}<form class="d-inline" method="post" action="{{ url_for('research.task_action', tid=t.id, action='acknowledge') }}">{{ csrf() }}<button class="btn btn-sm btn-outline-danger">Ack alert</button></form>{% endif %}
+</td></tr>{% else %}<tr><td colspan="6" class="text-muted">No tasks.</td></tr>{% endfor %}</table></div></div>
+<div class="col-lg-4"><div class="card p-3"><h2 class="h6">New task</h2>
+<form method="post">{{ csrf() }}
+<select class="form-select mb-2" name="agent_id">{% for a in agents %}<option value="{{ a.id }}">{{ a.name }}</option>{% endfor %}</select>
+<input class="form-control mb-2" name="title" placeholder="Title">
+<textarea class="form-control mb-2" name="instructions" rows="3" placeholder="Extra instructions for the prompt"></textarea>
+<select class="form-select mb-2" name="category_id"><option value="">Any category</option>{% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select>
+<select class="form-select mb-2" name="area_id"><option value="">Default areas</option>{% for a in areas %}<option value="{{ a.id }}">{{ a.name }}</option>{% endfor %}</select>
+<button class="btn btn-primary">Queue task</button></form>
+<p class="small-muted mt-2 mb-0">"Run" on a manual-provider task just moves it to <em>awaiting import</em>. API providers only run when configured and within spend limits.</p></div></div></div>
+{% endblock %}

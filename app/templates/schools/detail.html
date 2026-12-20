@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf, provbadge, mbadge, vbadge with context %}
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap gap-2"><div><h1 class="h4 mb-0">{{ s.name }}</h1><div class="text-muted small">URN {{ s.urn or '—' }} · {{ s.area.name if s.area else 'area not resolved' }} · plan {{ s.effective_plan() }}{% if s.pilot_access_until %} (pilot until {{ s.pilot_access_until|fmt_date }}){% endif %}</div></div>
+<div class="d-flex gap-2"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('schools.edit', sid=s.id) }}">Edit profile</a>
+<form method="post" action="{{ url_for('schools.run_match', sid=s.id) }}">{{ csrf() }}<button class="btn btn-sm btn-primary">Run matching</button></form>
+<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('portal.dashboard', sid=s.id) }}">School's view</a></div></div>
+<div class="row g-3 mt-1">
+<div class="col-lg-5"><div class="card p-3"><h2 class="h6">Profile and provenance</h2><table class="table table-sm small mb-0">
+{% for f in ['postcode','local_authority','district','phase','school_type','pupils','fsm_percent','pp_percent','religious_character','has_pta','pta_is_registered_charity','funding_priorities','previous_funding','other_eligibility_info'] %}
+<tr><td>{{ f|humanise }}</td><td>{{ s[f] if s[f] is not none else 'unknown' }}</td><td>{{ provbadge(s.basis(f)) }}<div class="small-muted">{{ (s.provenance or {}).get(f, {}).get('source', '') }}</div></td></tr>{% endfor %}</table>
+{% if s.notes %}<div class="small mt-2">{{ s.notes }}</div>{% endif %}</div>
+<div class="card p-3 mt-3"><h2 class="h6">Funding report</h2>
+<form method="post" action="{{ url_for('schools.make_report', sid=s.id) }}">{{ csrf() }}
+<div class="form-check"><input class="form-check-input" type="checkbox" name="include_unverified" id="iu"><label class="form-check-label small" for="iu">Admin draft: include unverified records (clearly marked; never shown to the school)</label></div>
+<select class="form-select form-select-sm my-2 w-auto" name="report_type"><option value="full">Full report</option><option value="weekly">Weekly summary</option></select>
+<button class="btn btn-sm btn-primary">Generate report</button></form>
+<ul class="small mt-2 mb-0">{% for r in reports %}<li><a href="{{ url_for('portal.report', rid=r.id) }}">{{ r.generated_at.strftime('%d %b %Y %H:%M') }} — {{ r.report_type }}{% if r.includes_unverified %} (admin draft){% endif %}</a></li>{% endfor %}</ul></div></div>
+<div class="col-lg-7"><div class="card p-3"><h2 class="h6">Matches (admin view — includes unverified records)</h2>
+{% if not matches %}<p class="small text-muted">Click "Run matching".</p>{% endif %}
+<table class="table table-sm small mb-0">{% for m in matches %}<tr><td>{{ mbadge(m.classification) }}</td><td><a href="{{ url_for('opps.detail', oid=m.opportunity_id) }}">{{ m.opportunity.name }}</a> {{ vbadge(m.opportunity.verification_status) }}<div class="small-muted">{{ m.opportunity.funder.name }} · {{ m.opportunity|award_range }} · closes {{ m.opportunity.closing_date|fmt_date }}</div>
+{% if m.blockers %}<div class="text-danger">{{ m.blockers|join(' ') }}</div>{% endif %}{% if m.missing_info %}<div class="text-warning-emphasis">Missing: {{ m.missing_info|join(' ') }}</div>{% endif %}</td></tr>{% endfor %}</table>
+{% if matches %}<div class="small-muted mt-2">Computed {{ matches[0].computed_at|fmt_date }} with {{ matches[0].rules_version }}.</div>{% endif %}</div></div></div>
+{% endblock %}

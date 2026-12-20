@@ -1,0 +1,25 @@
+# Render Blueprint for Class Compass Funding (separate from Tracker-V2).
+# Free web service. Set DATABASE_URL to your NEW Supabase project's Session pooler URI.
+services:
+  - type: web
+    name: class-compass-funding
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: >-
+      flask --app wsgi db upgrade &&
+      flask --app wsgi seed-reference &&
+      flask --app wsgi seed-reports &&
+      gunicorn wsgi:app --workers 2 --timeout 120
+    healthCheckPath: /healthz
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_INITIAL_PASSWORD
+        sync: false

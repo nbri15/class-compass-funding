@@ -1,0 +1,52 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf, tri_list, select with context %}
+{% block content %}
+<h1 class="h4">{{ 'Edit' if o else 'New' }} funding opportunity</h1>
+<p class="small-muted">Leave anything not published by the funder blank or "unknown". Unknown is never treated as eligible.</p>
+<form method="post">{{ csrf() }}
+<div class="card p-3 mb-3"><div class="row g-2">
+  <div class="col-md-6"><label class="form-label">Grant name *</label><input class="form-control" name="name" value="{{ o.name if o else '' }}" required></div>
+  <div class="col-md-4"><label class="form-label">Funding organisation *</label><input class="form-control" name="funder_name" value="{{ o.funder.name if o else '' }}" required></div>
+  <div class="col-md-2"><label class="form-label">Funder type</label>{{ select('funder_type', vocab.FUNDER_TYPES, o.funder.funder_type if o else 'unknown') }}</div>
+  <div class="col-12"><label class="form-label">Description</label><textarea class="form-control" name="description" rows="2">{{ o.description if o and o.description else '' }}</textarea></div>
+  <div class="col-md-3"><label class="form-label">Round label</label><input class="form-control" name="round_label" value="{{ o.round_label if o and o.round_label else '' }}"></div>
+  <div class="col-md-2"><label class="form-label">Min award £</label><input class="form-control" name="min_award" value="{{ o.min_award if o and o.min_award is not none else '' }}"></div>
+  <div class="col-md-2"><label class="form-label">Max award £</label><input class="form-control" name="max_award" value="{{ o.max_award if o and o.max_award is not none else '' }}"></div>
+  <div class="col-md-2"><label class="form-label">Award type</label>{{ select('award_type', vocab.AWARD_TYPES, o.award_type if o else 'unknown') }}</div>
+  <div class="col-md-3"><label class="form-label">Award notes</label><input class="form-control" name="award_notes" value="{{ o.award_notes if o and o.award_notes else '' }}"></div>
+</div></div>
+<div class="card p-3 mb-3"><div class="row g-2">
+  <div class="col-md-2"><label class="form-label">Status</label>{{ select('status', vocab.OPP_STATUSES, o.status if o else 'unknown') }}</div>
+  <div class="col-md-2"><label class="form-label">Opening date</label><input class="form-control" type="date" name="opening_date" value="{{ o.opening_date if o and o.opening_date else '' }}"></div>
+  <div class="col-md-2"><label class="form-label">Closing date</label><input class="form-control" type="date" name="closing_date" value="{{ o.closing_date if o and o.closing_date else '' }}"></div>
+  <div class="col-md-2"><label class="form-label">Rolling?</label><select class="form-select" name="is_rolling"><option value="">unknown</option><option value="yes" {% if o and o.is_rolling %}selected{% endif %}>yes</option><option value="no" {% if o and o.is_rolling == false %}selected{% endif %}>no</option></select></div>
+  <div class="col-md-4"><label class="form-label">Date notes (e.g. "expected to close in January")</label><input class="form-control" name="date_notes" value="{{ o.date_notes if o and o.date_notes else '' }}"></div>
+  <div class="col-md-2"><label class="form-label">Geographic scope</label>{{ select('geographic_scope', vocab.GEO_SCOPES, o.geographic_scope if o else 'unknown') }}</div>
+  <div class="col-md-10"><label class="form-label">Geographic notes (set exact areas on the detail page)</label><input class="form-control" name="geographic_notes" value="{{ o.geographic_notes if o and o.geographic_notes else '' }}"></div>
+</div></div>
+<div class="card p-3 mb-3">
+  <label class="form-label fw-semibold">Eligible phases</label>{{ tri_list('eligible_phases', vocab.PHASES, o.eligible_phases if o else none) }}
+  <label class="form-label fw-semibold mt-2">Eligible school types</label>{{ tri_list('eligible_school_types', vocab.SCHOOL_TYPES, o.eligible_school_types if o else none) }}
+  <label class="form-label fw-semibold mt-2">Eligible applicant types</label>{{ tri_list('eligible_applicant_types', vocab.APPLICANT_TYPES, o.eligible_applicant_types if o else none) }}
+  <div class="row g-2 mt-2">
+    <div class="col-md-2"><label class="form-label">FSM min %</label><input class="form-control" name="fsm_min_percent" value="{{ o.fsm_min_percent if o and o.fsm_min_percent is not none else '' }}"></div>
+    <div class="col-md-2"><label class="form-label">PP min %</label><input class="form-control" name="pp_min_percent" value="{{ o.pp_min_percent if o and o.pp_min_percent is not none else '' }}"></div>
+    <div class="col-md-2"><label class="form-label">Deprivation</label>{{ select('deprivation', vocab.DEPRIVATION, o.deprivation if o else 'unknown') }}</div>
+    <div class="col-md-6"><label class="form-label">Deprivation notes</label><input class="form-control" name="deprivation_notes" value="{{ o.deprivation_notes if o and o.deprivation_notes else '' }}"></div>
+    <div class="col-md-2"><label class="form-label">Match funding</label>{{ select('match_funding_required', vocab.YES_NO_UNKNOWN, o.match_funding_required if o else 'unknown') }}</div>
+    <div class="col-md-10"><label class="form-label">Match funding notes</label><input class="form-control" name="match_funding_notes" value="{{ o.match_funding_notes if o and o.match_funding_notes else '' }}"></div>
+    <div class="col-md-6"><label class="form-label">Eligible expenditure</label><textarea class="form-control" name="eligible_expenditure" rows="2">{{ o.eligible_expenditure if o and o.eligible_expenditure else '' }}</textarea></div>
+    <div class="col-md-6"><label class="form-label">Excluded expenditure</label><textarea class="form-control" name="excluded_expenditure" rows="2">{{ o.excluded_expenditure if o and o.excluded_expenditure else '' }}</textarea></div>
+  </div>
+</div>
+<div class="card p-3 mb-3"><div class="row g-2">
+  <div class="col-md-3"><label class="form-label">AI-written applications</label>{{ select('ai_drafting_policy', vocab.AI_DRAFTING, o.ai_drafting_policy if o else 'unknown') }}</div>
+  <div class="col-md-3"><label class="form-label">Third-party / bid writers</label>{{ select('third_party_writing_policy', vocab.THIRD_PARTY, o.third_party_writing_policy if o else 'unknown') }}</div>
+  <div class="col-md-6"><label class="form-label">Writing policy notes (quote the funder)</label><input class="form-control" name="writing_policy_notes" value="{{ o.writing_policy_notes if o and o.writing_policy_notes else '' }}"></div>
+  <div class="col-md-5"><label class="form-label">Official source URL</label><input class="form-control" name="source_url" value="{{ o.source_url if o and o.source_url else '' }}"></div>
+  <div class="col-md-5"><label class="form-label">Application link</label><input class="form-control" name="application_url" value="{{ o.application_url if o and o.application_url else '' }}"></div>
+  <div class="col-md-2"><label class="form-label">Workload</label>{{ select('workload', ['low','moderate','high'], o.workload if o else none, blank=true) }}</div>
+  <div class="col-12"><label class="form-label">Categories</label><div>{% for c in categories %}<div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="categories" value="{{ c.slug }}" id="c_{{ c.slug }}" {% if o and c in o.categories %}checked{% endif %}><label class="form-check-label small" for="c_{{ c.slug }}">{{ c.name }}</label></div>{% endfor %}</div></div>
+</div></div>
+<button class="btn btn-primary">Save</button> <a class="btn btn-link" href="{{ url_for('opps.detail', oid=o.id) if o else url_for('opps.index') }}">Cancel</a>
+</form>
+{% endblock %}

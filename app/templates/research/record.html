@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf, vbadge with context %}
+{% block content %}
+<div class="small mb-2"><a href="{{ url_for('research.batch', bid=r.batch_id) }}">← {{ r.batch.label }}</a></div>
+<h1 class="h4">{{ r.title }} <span class="badge text-bg-info">{{ r.status }}</span></h1>
+{% if r.validation_errors %}<div class="alert alert-danger"><strong>Field-level errors</strong><ul class="mb-0 small">{% for e in r.validation_errors %}<li><code>{{ e.field }}</code>: {{ e.message }}</li>{% endfor %}</ul>Edit the JSON below to fix them, then save.</div>{% endif %}
+<div class="row g-3">
+<div class="col-lg-6"><div class="card p-3">
+<h2 class="h6">Imported data (edit before approving)</h2>
+<form method="post">{{ csrf() }}<textarea class="form-control font-monospace small" name="payload" rows="30" {% if r.status != 'pending' %}readonly{% endif %}>{{ r.payload|tojson_pretty }}</textarea>
+{% if r.status == 'pending' %}<button class="btn btn-sm btn-outline-primary mt-2">Save &amp; re-validate</button>{% endif %}</form>
+</div></div>
+<div class="col-lg-6">
+{% if r.status == 'pending' %}
+<div class="card p-3 mb-3"><h2 class="h6">Decision</h2>
+<p class="small">Approving creates a <strong>draft, unverified</strong> record. It is not shown to schools until verified and published.</p>
+<form method="post" action="{{ url_for('research.record_action', rid=r.id, action='approve') }}" class="d-inline">{{ csrf() }}<button class="btn btn-success btn-sm" {% if r.validation_errors %}disabled{% endif %}>Approve as new opportunity</button></form>
+<form method="post" action="{{ url_for('research.record_action', rid=r.id, action='reject') }}" class="d-inline-flex gap-1 ms-2">{{ csrf() }}<input class="form-control form-control-sm" name="note" placeholder="Reason"><button class="btn btn-outline-danger btn-sm">Reject</button></form>
+</div>{% endif %}
+<div class="card p-3"><h2 class="h6">Duplicate check</h2>
+{% for c, obj, diffs in cands %}
+<div class="border rounded p-2 mb-2"><div><span class="badge text-bg-{{ 'warning' if c.level=='likely' else 'light' }}">{{ c.level }} match {{ (c.score*100)|round|int }}%</span>
+{% if c.kind == 'opportunity' %}<a href="{{ url_for('opps.detail', oid=obj.id) }}">#{{ obj.id }} {{ obj.name }}</a> — {{ obj.funder.name }} {{ vbadge(obj.verification_status) }}
+{% if diffs %}<table class="table table-sm small mt-2 mb-1"><tr><th>Field</th><th>Database</th><th>This import</th></tr>{% for f,a,b in diffs %}<tr class="conflict"><td>{{ f|humanise }}</td><td>{{ a }}</td><td>{{ b }}</td></tr>{% endfor %}</table><div class="small-muted">Merging keeps the database value and records each difference as a conflict to resolve.</div>{% else %}<div class="small-muted">No conflicting known values.</div>{% endif %}
+{% if r.status == 'pending' %}<form method="post" action="{{ url_for('research.record_action', rid=r.id, action='merge') }}" class="mt-1">{{ csrf() }}<input type="hidden" name="opportunity_id" value="{{ obj.id }}"><button class="btn btn-sm btn-primary" {% if r.validation_errors %}disabled{% endif %}>Merge into #{{ obj.id }}</button></form>{% endif %}
+{% else %}<a href="{{ url_for('research.record', rid=obj.id) }}">staged record in batch {{ obj.batch_id }}</a>: {{ obj.title }} ({{ obj.status }}){% if obj.resulting_opportunity_id %} → opportunity #{{ obj.resulting_opportunity_id }}{% endif %}{% endif %}</div></div>
+{% else %}<p class="small text-muted mb-0">No likely duplicates found.</p>{% endfor %}
+<p class="small-muted mb-0">Tip: approve the first copy of a grant, then merge later copies into it so conflicting details are preserved.</p>
+</div></div></div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf with context %}
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap gap-2 mb-3"><div><h1 class="h4 mb-0">{{ s.name }} — funding</h1><div class="small-muted">Plan: {{ plan }}{% if s.pilot_access_until and s.pilot_access_until >= today %} (free pilot until {{ s.pilot_access_until|fmt_date }}){% endif %}. Only grants verified against the funder's official page are shown.</div></div>
+{% if personalised %}<form method="post" action="{{ url_for('portal.school_report', sid=s.id) }}">{{ csrf() }}<button class="btn btn-primary btn-sm">Create my funding report</button></form>{% endif %}</div>
+<div class="mb-3 small">Categories: <a href="{{ url_for('portal.dashboard', sid=s.id) }}" class="me-2 {{ 'fw-bold' if not category }}">All</a>{% for slug, name in vocab.CATEGORIES %}<a class="me-2 {{ 'fw-bold' if category==slug }}" href="{{ url_for('portal.dashboard', sid=s.id, category=slug) }}">{{ name }}</a>{% endfor %}</div>
+{% if not items %}<div class="alert alert-info">No verified funding opportunities are published yet{% if category %} in this category{% endif %}. New opportunities appear here once checked.</div>{% endif %}
+<div class="row g-3">
+<div class="col-lg-8">
+{% if personalised %}
+  <h2 class="h6">Recommended for {{ s.name }}</h2>{% for i in recommended %}{% include "portal/_grant_card.html" %}{% else %}<p class="small text-muted">No strong or potential matches right now.</p>{% endfor %}
+  <h2 class="h6 mt-3">Upcoming opportunities</h2>{% for i in upcoming %}{% include "portal/_grant_card.html" %}{% else %}<p class="small text-muted">None recorded.</p>{% endfor %}
+  <details class="mt-3"><summary class="small">Needs more information or not eligible ({{ items|length - recommended|length - upcoming|length }})</summary>
+  {% for i in items if i.r.classification in ['further_info','ineligible'] %}{% include "portal/_grant_card.html" %}{% endfor %}</details>
+{% else %}
+  <div class="alert alert-light border small">You're on the free plan: general funding information. Personalised matching, deadlines and reports are in <a href="{{ url_for('portal.plans') }}">Standard</a>.</div>
+  {% for i in items %}{% include "portal/_grant_card.html" %}{% endfor %}
+{% endif %}
+</div>
+<div class="col-lg-4">
+  <div class="card p-3 mb-3"><h2 class="h6">Upcoming deadlines</h2><ul class="small mb-0">{% for i in deadlines %}<li>{{ i.o.closing_date|fmt_date }} — <a href="{{ url_for('portal.opportunity', sid=s.id, oid=i.o.id) }}">{{ i.o.name }}</a></li>{% else %}<li class="text-muted">None in the next 45 days.</li>{% endfor %}</ul></div>
+  <div class="card p-3 mb-3"><h2 class="h6">New this fortnight</h2><ul class="small mb-0">{% for i in new %}<li><a href="{{ url_for('portal.opportunity', sid=s.id, oid=i.o.id) }}">{{ i.o.name }}</a></li>{% else %}<li class="text-muted">Nothing new.</li>{% endfor %}</ul></div>
+  <div class="card p-3 mb-3"><h2 class="h6">Saved</h2><ul class="small mb-0">{% for i in saved %}<li><a href="{{ url_for('portal.opportunity', sid=s.id, oid=i.o.id) }}">{{ i.o.name }}</a></li>{% else %}<li class="text-muted">Nothing saved.</li>{% endfor %}</ul></div>
+  <div class="card p-3"><h2 class="h6">Applications</h2><ul class="small">{% for a in apps %}<li><a href="{{ url_for('portal.application', aid=a.id) }}">{{ a.project_title or a.opportunity.name }}</a> — {{ a.status }}</li>{% else %}<li class="text-muted">None yet.</li>{% endfor %}</ul><div class="small">Funding awarded (recorded): <strong>{{ awarded|money }}</strong></div></div>
+</div></div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf, select with context %}
+{% block content %}
+<h1 class="h4">Configure {{ a.name }}</h1>
+<form method="post">{{ csrf() }}
+<div class="card p-3 mb-3"><div class="row g-2">
+  <div class="col-md-6"><label class="form-label">Name</label><input class="form-control" name="name" value="{{ a.name }}"></div>
+  <div class="col-md-6"><label class="form-label">Description</label><input class="form-control" name="description" value="{{ a.description or '' }}"></div>
+  <div class="col-md-2"><label class="form-label">Provider</label>{{ select('provider', vocab.PROVIDERS, a.provider) }}</div>
+  <div class="col-md-3"><label class="form-label">Model name (if API)</label><input class="form-control" name="model" value="{{ a.model or '' }}" placeholder="set when you enable an API"></div>
+  <div class="col-md-3"><label class="form-label">Monthly spend limit £</label><input class="form-control" name="monthly_spend_limit_gbp" value="{{ a.monthly_spend_limit_gbp or 0 }}"></div>
+  <div class="col-md-2"><label class="form-label">Run every (days)</label><input class="form-control" name="schedule_interval_days" value="{{ a.schedule_interval_days or '' }}"></div>
+  <div class="col-md-2"><label class="form-label">Cron note</label><input class="form-control" name="schedule_cron" value="{{ a.schedule_cron or '' }}" placeholder="e.g. 0 6 * * 1"></div>
+  <div class="col-md-12"><label class="form-label">Provider config (JSON) — e.g. {"endpoint": "http://localhost:11434"}, {"gbp_per_million_input": 2.4, "gbp_per_million_output": 12}</label><input class="form-control font-monospace" name="provider_config" value="{{ (a.provider_config or {})|tojson }}"></div>
+  <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" name="enabled" id="en" {% if a.enabled %}checked{% endif %}><label class="form-check-label" for="en">Enabled</label></div></div>
+  <div class="col-12"><label class="form-label">Assigned categories</label><div>{% for c in categories %}<div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="categories" value="{{ c.slug }}" id="c_{{ c.slug }}" {% if c in a.categories %}checked{% endif %}><label class="form-check-label small" for="c_{{ c.slug }}">{{ c.name }}</label></div>{% endfor %}</div></div>
+</div></div>
+<div class="card p-3 mb-3"><label class="form-label">Prompt template — tokens: [[TODAY]] [[CATEGORIES]] [[AREAS]] [[KNOWN]] [[TASK]] [[SCHEMA]] [[EXAMPLE]] [[VOCAB]] [[SCHEMA_VERSION]] [[TO_VERIFY]] [[COVERAGE]]</label>
+<textarea class="form-control font-monospace small" name="prompt_template" rows="22">{{ a.prompt_template }}</textarea></div>
+<button class="btn btn-primary">Save</button>
+</form>
+{% endblock %}

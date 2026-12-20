@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h4">Research agents</h1>
+<p class="small-muted">All agents share one task queue and the database. Phase 1: each agent uses the <strong>manual</strong> provider — generate its prompt, run it in your Claude subscription, then import the JSON reply. Providers are configurable per agent; nothing is hardcoded.</p>
+<div class="row g-3">{% for a in agents %}
+<div class="col-lg-6"><div class="card p-3 h-100">
+  <div class="d-flex justify-content-between"><h2 class="h6 mb-1">{{ a.name }}</h2><span class="badge text-bg-{{ 'success' if a.enabled else 'secondary' }}">{{ 'enabled' if a.enabled else 'disabled' }}</span></div>
+  <p class="small mb-2">{{ a.description }}</p>
+  <div class="small-muted mb-2">Provider: <strong>{{ a.provider }}</strong>{% if a.model %} · model {{ a.model }}{% endif %} · every {{ a.schedule_interval_days or '—' }} days · categories: {{ a.categories|map(attribute='name')|join(', ') or 'all' }}</div>
+  <div class="small mb-2">Open tasks {{ stats[a.id].open }} · import batches {{ stats[a.id].batches }} · opportunities found {{ stats[a.id].found }} · spend this month £{{ '%.2f'|format(stats[a.id].spend) }}</div>
+  <div><a class="btn btn-sm btn-primary" href="{{ url_for('research.agent_prompt', aid=a.id) }}">Generate research prompt</a>
+  <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('research.agent_edit', aid=a.id) }}">Configure</a></div>
+</div></div>{% endfor %}</div>
+{% endblock %}

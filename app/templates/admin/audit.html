@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h4">Audit history <a class="btn btn-sm btn-outline-primary ms-2" href="{{ url_for('admin.backup') }}">Download JSON backup</a></h1>
+<div class="card p-3"><table class="table table-sm">
+<tr><th>When (UTC)</th><th>Actor</th><th>Action</th><th>Entity</th><th>Details</th></tr>
+{% for r in rows %}<tr><td class="text-nowrap small">{{ r.created_at.strftime('%d %b %Y %H:%M') }}</td><td class="small">{{ r.user.email if r.user else r.actor }}</td><td>{{ r.action }}</td><td class="small">{{ r.entity_type or '' }} {{ r.entity_id or '' }}</td><td class="small text-break">{{ r.details|tojson if r.details else '' }}</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

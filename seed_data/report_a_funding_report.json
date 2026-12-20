@@ -1,0 +1,1139 @@
+{
+ "schema_version": "1.0",
+ "agent": null,
+ "research_date": "2026-12-20",
+ "research_scope": {
+  "categories": [],
+  "areas": [
+   "England",
+   "Lancashire",
+   "Ribble Valley"
+  ],
+  "notes": "Initial report A (15-page Funding Report). Test school: Barrow URC Primary School (URN 119397)."
+ },
+ "sources_consulted": [],
+ "opportunities": [
+  {
+   "grant_name": "Alice's WonderDance Foundation",
+   "funder_name": "Community Foundation for Lancashire",
+   "status": "open",
+   "official_source_url": "https://www.lancsfoundation.org.uk/grants/alices-wonderdance-foundation",
+   "evidence": [
+    {
+     "url": "https://www.lancsfoundation.org.uk/grants/alices-wonderdance-foundation",
+     "quote": "Grants of up to £2,000 are available for Community Organisations and Schools",
+     "accessed": "2026-12-20"
+    }
+   ],
+   "funder_type": "community_foundation",
+   "description": "Access to dance: inclusive, affordable programmes with qualified teachers or coaches.",
+   "award": {
+    "min": null,
+    "max": 2000,
+    "currency": "GBP",
+    "type": "cash",
+    "notes": "Separate fund of up to £250 for individuals"
+   },
+   "dates": {
+    "opening": "2026-11-17",
+    "closing": "2027-01-06",
+    "is_rolling": false,
+    "notes": "Page updated 17 Nov 2026"
+   },
+   "geography": {
+    "scope": "county",
+    "areas": [
+     "Lancashire"
+    ],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": "Lancashire (All Local Authority Areas)"
+   },
+   "eligible_applicant_types": [
+    "school",
+    "community_group"
+   ],
+   "match_funding": {
+    "required": "unknown",
+    "notes": "None stated"
+   },
+   "eligible_expenditure": "Qualified dance teachers/coaches; speakers, mirrors, mats, shoes, costumes; dancewear subsidies; transport; holiday dance events",
+   "excluded_expenditure": "Costs already incurred; politically connected or exclusively religious activities; reclaimable VAT; commercial ventures",
+   "writing_restrictions": {
+    "ai_drafting": "unknown",
+    "third_party_writers": "unknown",
+    "notes": "Not stated (unverified)"
+   },
+   "other_criteria": [
+    {
+     "description": "Fewer than 3 unrelated trustees/directors/committee members is excluded — unclear whether a maintained school's governing body satisfies this; phone CFL first",
+     "requires_confirmation": true
+    },
+    {
+     "description": "Documents: constitution, trustee list, accounts showing reserves, recent bank statement, signed safeguarding policy",
+     "requires_confirmation": true
+    }
+   ],
+   "categories": [
+    "dance",
+    "arts",
+    "wellbeing"
+   ],
+   "workload": "moderate",
+   "researcher_confidence": "high",
+   "researcher_status_claim": "Verified 20 Dec 2026 from the funder page via subagent"
+  },
+  {
+   "grant_name": "Free Trees for Schools and Communities",
+   "funder_name": "Woodland Trust",
+   "status": "open",
+   "official_source_url": "https://www.woodlandtrust.org.uk/plant-trees/schools-and-communities/",
+   "evidence": [
+    {
+     "url": "https://www.woodlandtrust.org.uk/plant-trees/schools-and-communities/",
+     "quote": "expected to close in January",
+     "accessed": "2026-12-20"
+    }
+   ],
+   "funder_type": "national_charity",
+   "award": {
+    "min": null,
+    "max": null,
+    "currency": "GBP",
+    "type": "in_kind",
+    "notes": "Packs of 15, 30, 105 or 420 saplings for March 2027 delivery; tree protection not included"
+   },
+   "dates": {
+    "opening": null,
+    "closing": null,
+    "is_rolling": false,
+    "notes": "Trust says 'expected to close in January'; GrantMatch and WCVS bulletin give 31 Jan 2027. Reply within eight weeks."
+   },
+   "geography": {
+    "scope": "unknown",
+    "areas": [],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": null
+   },
+   "eligible_applicant_types": [
+    "school"
+   ],
+   "other_criteria": [
+    {
+     "description": "Landowner permission — a voluntary controlled site may be held by trustees",
+     "requires_confirmation": true
+    },
+    {
+     "description": "Some secondary listings say land must be publicly accessible",
+     "requires_confirmation": true
+    }
+   ],
+   "categories": [
+    "environment",
+    "outdoor_learning",
+    "grounds"
+   ],
+   "workload": "low",
+   "researcher_confidence": "high",
+   "researcher_status_claim": "Verified 20 Dec 2026 from the funder page"
+  },
+  {
+   "grant_name": "Tesco Fruit & Veg grants",
+   "funder_name": "Tesco",
+   "status": "open",
+   "official_source_url": "https://www.tescoplc.com/fruit-and-veg-grants",
+   "evidence": [
+    {
+     "url": "https://www.tescoplc.com/fruit-and-veg-grants",
+     "quote": "apply for up to £1,500 for causes that improve access to healthy, nutritious food",
+     "accessed": "2026-12-20"
+    }
+   ],
+   "funder_type": "business",
+   "description": "Successor to Tesco Stronger Starts; administered by Groundwork UK.",
+   "award": {
+    "min": null,
+    "max": 1500,
+    "currency": "GBP",
+    "type": "cash",
+    "notes": "Customer blue-token vote every four months; £500, £1,000 or £1,500 — £1,500 is a maximum"
+   },
+   "dates": {
+    "opening": null,
+    "closing": null,
+    "is_rolling": null,
+    "notes": "Closing date disputed: ACVO TSI lists 31/12/2026; The Charity Hub says official pages publish none. Shortlisting can take 12–18 months."
+   },
+   "geography": {
+    "scope": "unknown",
+    "areas": [],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": null
+   },
+   "eligible_applicant_types": [
+    "school",
+    "charity",
+    "community_group"
+   ],
+   "categories": [
+    "food",
+    "wellbeing"
+   ],
+   "workload": "low",
+   "researcher_confidence": "medium",
+   "conflicts_noted": "Closing date disputed between third-party listings"
+  },
+  {
+   "grant_name": "Outdoor Essentials Grant",
+   "funder_name": "Ernest Cook Trust",
+   "status": "upcoming",
+   "official_source_url": "https://www.ernestcooktrust.org.uk/grants",
+   "evidence": [
+    {
+     "url": "https://www.ernestcooktrust.org.uk/grants",
+     "quote": "The next round is anticipated in January 2027 and will be UK-wide.",
+     "accessed": "2026-12-20"
+    }
+   ],
+   "funder_type": "trust_foundation",
+   "award": {
+    "min": 500,
+    "max": 500,
+    "currency": "GBP",
+    "type": "cash",
+    "notes": "£500 for primary schools"
+   },
+   "dates": {
+    "opening": null,
+    "closing": null,
+    "is_rolling": false,
+    "notes": "Closed; next round anticipated January 2027"
+   },
+   "geography": {
+    "scope": "uk",
+    "areas": [
+     "United Kingdom"
+    ],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": null
+   },
+   "eligible_phases": [
+    "primary",
+    "special"
+   ],
+   "eligible_applicant_types": [
+    "school"
+   ],
+   "fsm_pp_deprivation": {
+    "fsm_min_percent": null,
+    "pp_min_percent": null,
+    "deprivation": "priority",
+    "notes": "Prioritises schools with disadvantaged pupils / in areas of high deprivation that have not had this grant before"
+   },
+   "eligible_expenditure": "Grounds, transport to outdoor venues, outdoor clothing, outdoor-learning training",
+   "other_criteria": [
+    {
+     "description": "PTAs must apply through the school",
+     "requires_confirmation": true
+    },
+    {
+     "description": "Rounds have themes (e.g. transport or clothing)",
+     "requires_confirmation": true
+    }
+   ],
+   "categories": [
+    "outdoor_learning",
+    "equipment",
+    "trips"
+   ],
+   "workload": "low",
+   "researcher_confidence": "high"
+  },
+  {
+   "grant_name": "Ribblesdale cement works community support",
+   "funder_name": "Heidelberg Materials",
+   "status": "rolling",
+   "official_source_url": "https://communities.heidelbergmaterials.co.uk/en/sites/ribblesdale-cement-works-community-page",
+   "evidence": [
+    {
+     "url": "https://communities.heidelbergmaterials.co.uk/en/sites/ribblesdale-cement-works-community-page",
+     "quote": "donations are prioritised to groups from those within a three-mile radius of Ribblesdale",
+     "accessed": "2026-12-20"
+    }
+   ],
+   "funder_type": "business",
+   "award": {
+    "min": null,
+    "max": null,
+    "currency": "GBP",
+    "type": "mixed",
+    "notes": "Discretionary money and materials; recent donations £199.80 to £1,500 (past awards, not a budget)"
+   },
+   "dates": {
+    "opening": null,
+    "closing": null,
+    "is_rolling": true,
+    "notes": null
+   },
+   "geography": {
+    "scope": "radius",
+    "areas": [],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": "Within three miles of Ribblesdale cement works, Clitheroe (priority)"
+   },
+   "eligible_applicant_types": [
+    "school",
+    "community_group"
+   ],
+   "other_criteria": [
+    {
+     "description": "Measure whether the school is inside the 3-mile priority radius (assumed roughly at its edge)",
+     "requires_confirmation": true
+    }
+   ],
+   "categories": [
+    "community",
+    "grounds",
+    "equipment"
+   ],
+   "workload": "low",
+   "researcher_confidence": "medium"
+  },
+  {
+   "grant_name": "Local School Nature Grants",
+   "funder_name": "Learning through Landscapes",
+   "status": "upcoming",
+   "official_source_url": "https://www.ltl.org.uk/",
+   "evidence": [
+    {
+     "url": "https://www.ltl.org.uk/",
+     "quote": "2026 round ran 12 Jan–13 Mar 2026",
+     "accessed": "2026-12-20"
+    }
+   ],
+   "funder_type": "national_charity",
+   "award": {
+    "min": null,
+    "max": 500,
+    "currency": "GBP",
+    "type": "mixed",
+    "notes": "£500 equipment package plus half-day staff training (non-cash)"
+   },
+   "dates": {
+    "opening": null,
+    "closing": null,
+    "is_rolling": null,
+    "notes": "2026 round ran 12 Jan–13 Mar 2026; next round not yet confirmed"
+   },
+   "geography": {
+    "scope": "unknown",
+    "areas": [],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": null
+   },
+   "eligible_applicant_types": [
+    "school"
+   ],
+   "categories": [
+    "outdoor_learning",
+    "environment",
+    "cpd"
+   ],
+   "workload": "low",
+   "researcher_confidence": "medium"
+  },
+  {
+   "grant_name": "National Lottery Awards for All England",
+   "funder_name": "The National Lottery Community Fund",
+   "status": "rolling",
+   "official_source_url": "https://www.tnlcommunityfund.org.uk/funding/funding-programmes/national-lottery-awards-for-all-england",
+   "evidence": [
+    {
+     "url": "https://www.tnlcommunityfund.org.uk/funding/funding-programmes/national-lottery-awards-for-all-england",
+     "quote": "We do not accept applications written by private businesses, consultants or bid writers",
+     "accessed": "2026-12-20"
+    }
+   ],
+   "funder_type": "lottery",
+   "award": {
+    "min": 300,
+    "max": 20000,
+    "currency": "GBP",
+    "type": "cash",
+    "notes": null
+   },
+   "dates": {
+    "opening": null,
+    "closing": null,
+    "is_rolling": true,
+    "notes": "Open to applications; decision in 16 weeks; projects up to 2 years"
+   },
+   "geography": {
+    "scope": "england",
+    "areas": [
+     "England"
+    ],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": null
+   },
+   "eligible_applicant_types": [
+    "school",
+    "community_group",
+    "charity"
+   ],
+   "fsm_pp_deprivation": {
+    "deprivation": "unknown",
+    "notes": "Prioritises organisations with smaller annual incomes"
+   },
+   "excluded_expenditure": "For schools: curriculum-based activities or anything during the school day; improvements to school buildings, outdoor areas or equipment; training for school staff; school trips, after-school clubs, alternative learning environments",
+   "writing_restrictions": {
+    "ai_drafting": "unknown",
+    "third_party_writers": "prohibited",
+    "notes": "Funder does not accept applications written by private businesses, consultants or bid writers"
+   },
+   "other_criteria": [
+    {
+     "description": "Project must mainly benefit and involve the communities around the school",
+     "requires_confirmation": true
+    },
+    {
+     "description": "At least 2 unrelated board or committee members",
+     "requires_confirmation": true
+    },
+    {
+     "description": "Only one live grant at a time",
+     "requires_confirmation": true
+    }
+   ],
+   "categories": [
+    "community"
+   ],
+   "workload": "high",
+   "researcher_confidence": "high"
+  },
+  {
+   "grant_name": "Nineveh Charitable Trust grants",
+   "funder_name": "Nineveh Charitable Trust",
+   "status": "rolling",
+   "official_source_url": "https://www.ninevehtrust.org.uk/",
+   "evidence": [
+    {
+     "url": "https://www.ninevehtrust.org.uk/",
+     "quote": null,
+     "accessed": "2026-12-20"
+    }
+   ],
+   "funder_type": "trust_foundation",
+   "award": {
+    "min": null,
+    "max": null,
+    "currency": "GBP",
+    "type": "cash",
+    "notes": "No set min/max. Recent school awards £2,000–£4,000 (PTA+); Grants4Schools suggests about £5,000 a year at most"
+   },
+   "dates": {
+    "opening": null,
+    "closing": null,
+    "is_rolling": null,
+    "notes": "PTA+ reports about £120,000 awarded four times a year"
+   },
+   "geography": {
+    "scope": "unknown",
+    "areas": [],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": null
+   },
+   "eligible_applicant_types": [
+    "school"
+   ],
+   "eligible_expenditure": "Environmental understanding: school farms, sensory gardens, forest school, tree planting",
+   "categories": [
+    "environment",
+    "outdoor_learning"
+   ],
+   "workload": "moderate",
+   "researcher_confidence": "low",
+   "notes": "Secondary sources only"
+  },
+  {
+   "grant_name": "Community Tree Planting Fund",
+   "funder_name": "The Tree Council and Network Rail",
+   "status": "unknown",
+   "official_source_url": "https://treecouncil.org.uk/",
+   "evidence": [
+    {
+     "url": "https://treecouncil.org.uk/",
+     "quote": null,
+     "accessed": "2026-12-20"
+    }
+   ],
+   "funder_type": "national_charity",
+   "award": {
+    "min": 2500,
+    "max": 10000,
+    "currency": "GBP",
+    "type": "cash",
+    "notes": null
+   },
+   "dates": {
+    "opening": null,
+    "closing": null,
+    "is_rolling": null,
+    "notes": "Reopened June 2026; current status not verified"
+   },
+   "geography": {
+    "scope": "unknown",
+    "areas": [],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": null
+   },
+   "eligible_applicant_types": [
+    "charity",
+    "community_group",
+    "school",
+    "local_authority"
+   ],
+   "categories": [
+    "environment"
+   ],
+   "workload": "moderate",
+   "researcher_confidence": "low"
+  },
+  {
+   "grant_name": "Co-op Local Community Fund",
+   "funder_name": "Co-op",
+   "status": "closed",
+   "official_source_url": "https://www.coop.co.uk/causes",
+   "evidence": [
+    {
+     "url": "https://www.coop.co.uk/causes",
+     "quote": null,
+     "accessed": "2026-12-20"
+    }
+   ],
+   "funder_type": "business",
+   "award": {
+    "min": 500,
+    "max": null,
+    "currency": "GBP",
+    "type": "cash",
+    "notes": null
+   },
+   "dates": {
+    "opening": null,
+    "closing": "2026-06-24",
+    "is_rolling": false,
+    "notes": "Next round expected around June 2027"
+   },
+   "geography": {
+    "scope": "local",
+    "areas": [],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": "Linked to local Co-op store communities"
+   },
+   "eligible_applicant_types": [
+    "school",
+    "church",
+    "charity",
+    "community_group"
+   ],
+   "other_criteria": [
+    {
+     "description": "One applicant needs a Co-op membership number",
+     "requires_confirmation": true
+    },
+    {
+     "description": "Check a Co-op store community covers the school's village",
+     "requires_confirmation": true
+    }
+   ],
+   "categories": [
+    "food",
+    "wellbeing",
+    "community"
+   ],
+   "workload": "low",
+   "researcher_confidence": "medium"
+  },
+  {
+   "grant_name": "Funding for Schools",
+   "funder_name": "LoveReading4Kids",
+   "status": "rolling",
+   "official_source_url": "https://www.lovereading4kids.co.uk/",
+   "evidence": [
+    {
+     "url": "https://www.lovereading4kids.co.uk/",
+     "quote": null,
+     "accessed": "2026-12-20"
+    }
+   ],
+   "funder_type": "business",
+   "award": {
+    "min": 1000,
+    "max": 5000,
+    "currency": "GBP",
+    "type": "in_kind",
+    "notes": "Book credit"
+   },
+   "dates": {
+    "opening": null,
+    "closing": null,
+    "is_rolling": true,
+    "notes": null
+   },
+   "geography": {
+    "scope": "unknown",
+    "areas": [],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": null
+   },
+   "eligible_applicant_types": [
+    "school"
+   ],
+   "fsm_pp_deprivation": {
+    "deprivation": "priority",
+    "notes": "Prioritises Free School Meal and Pupil Premium levels and deprivation"
+   },
+   "eligible_expenditure": "Books for reading for pleasure (not textbooks)",
+   "other_criteria": [
+    {
+     "description": "Application must come from the school, not the PTA",
+     "requires_confirmation": true
+    }
+   ],
+   "categories": [
+    "reading"
+   ],
+   "workload": "low",
+   "researcher_confidence": "medium"
+  },
+  {
+   "grant_name": "Ford Britain Trust grants",
+   "funder_name": "Ford Britain Trust",
+   "status": "closed",
+   "official_source_url": null,
+   "evidence": [
+    {
+     "url": "report:A",
+     "quote": "2026 deadlines 31 Oct and 30 Nov have passed",
+     "accessed": "2026-12-20"
+    }
+   ],
+   "funder_type": "trust_foundation",
+   "award": {
+    "min": null,
+    "max": 3000,
+    "currency": "GBP",
+    "type": "cash",
+    "notes": "£250 small grants; up to £3,000 larger grants"
+   },
+   "dates": {
+    "opening": null,
+    "closing": null,
+    "is_rolling": null,
+    "notes": "2026 deadlines 31 Oct and 30 Nov have passed; next round autumn 2027"
+   },
+   "geography": {
+    "scope": "uk",
+    "areas": [
+     "United Kingdom"
+    ],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": "Projects near Ford sites score higher"
+   },
+   "eligible_expenditure": "Reportedly includes school grounds and gardening equipment",
+   "categories": [
+    "equipment",
+    "community"
+   ],
+   "researcher_confidence": "low",
+   "notes": "Identified from a Lancaster CVS bulletin; funder page not checked"
+  },
+  {
+   "grant_name": "Marsden Building Society Charitable Foundation",
+   "funder_name": "Community Foundation for Lancashire",
+   "status": "closed",
+   "official_source_url": "https://www.lancsfoundation.org.uk/grants",
+   "evidence": [
+    {
+     "url": "https://www.lancsfoundation.org.uk/grants",
+     "quote": null,
+     "accessed": "2026-12-20"
+    }
+   ],
+   "funder_type": "community_foundation",
+   "award": {
+    "min": null,
+    "max": 3000,
+    "currency": "GBP",
+    "type": "cash",
+    "notes": null
+   },
+   "dates": {
+    "opening": null,
+    "closing": "2026-05-06",
+    "is_rolling": false,
+    "notes": "Next round expected spring 2027"
+   },
+   "geography": {
+    "scope": "county",
+    "areas": [
+     "Lancashire"
+    ],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": null
+   },
+   "fsm_pp_deprivation": {
+    "deprivation": "unknown",
+    "notes": "Priorities include the environment and reducing isolation"
+   },
+   "other_criteria": [
+    {
+     "description": "Whether schools are eligible is unverified",
+     "requires_confirmation": true
+    }
+   ],
+   "categories": [
+    "environment",
+    "community"
+   ],
+   "researcher_confidence": "medium"
+  },
+  {
+   "grant_name": "Fort Vale Foundation Fund",
+   "funder_name": "Community Foundation for Lancashire",
+   "status": "unknown",
+   "official_source_url": "https://www.lancsfoundation.org.uk/grants",
+   "evidence": [
+    {
+     "url": "https://www.lancsfoundation.org.uk/grants",
+     "quote": null,
+     "accessed": "2026-12-20"
+    }
+   ],
+   "funder_type": "community_foundation",
+   "award": {
+    "min": null,
+    "max": 4000,
+    "currency": "GBP",
+    "type": "cash",
+    "notes": null
+   },
+   "dates": {
+    "opening": null,
+    "closing": null,
+    "is_rolling": null,
+    "notes": "Deadline TBC"
+   },
+   "geography": {
+    "scope": "local",
+    "areas": [
+     "North East Lancashire"
+    ],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": "Supports local people and grassroots organisations in N. E. Lancashire"
+   },
+   "other_criteria": [
+    {
+     "description": "Whether Ribble Valley and schools qualify is unverified",
+     "requires_confirmation": true
+    }
+   ],
+   "categories": [
+    "community"
+   ],
+   "researcher_confidence": "low"
+  },
+  {
+   "grant_name": "URC North Western Synod grants",
+   "funder_name": "United Reformed Church North Western Synod",
+   "status": "closed",
+   "official_source_url": null,
+   "evidence": [
+    {
+     "url": "report:A",
+     "quote": "Grants go to churches for mission, building and youth work",
+     "accessed": "2026-12-20"
+    }
+   ],
+   "funder_type": "religious",
+   "award": {
+    "min": null,
+    "max": null,
+    "currency": "GBP",
+    "type": "cash",
+    "notes": "Discretionary; a secondary source says up to £50,000"
+   },
+   "dates": {
+    "opening": null,
+    "closing": "2026-10-31",
+    "is_rolling": null,
+    "notes": null
+   },
+   "geography": {
+    "scope": "region",
+    "areas": [
+     "North West"
+    ],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": null
+   },
+   "eligible_applicant_types": [
+    "church"
+   ],
+   "categories": [
+    "community"
+   ],
+   "researcher_confidence": "medium",
+   "notes": "School cannot apply directly; only through a URC congregation partner"
+  },
+  {
+   "grant_name": "SUEZ Communities Fund",
+   "funder_name": "Grantscape",
+   "status": "open",
+   "official_source_url": null,
+   "evidence": [
+    {
+     "url": "report:A",
+     "quote": "from 7 May 2026 the SUEZ Communities Fund took over in eligible postcodes",
+     "accessed": "2026-12-20"
+    }
+   ],
+   "funder_type": "trust_foundation",
+   "dates": {
+    "opening": "2026-05-07",
+    "closing": null,
+    "is_rolling": null,
+    "notes": "Open in eligible postcodes"
+   },
+   "geography": {
+    "scope": "local",
+    "areas": [],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": "Eligible postcodes only; BB7 9AZ not checked"
+   },
+   "categories": [
+    "environment",
+    "community"
+   ],
+   "researcher_confidence": "low",
+   "notes": "Replaces the closed Lancashire Environmental Fund"
+  },
+  {
+   "grant_name": "Shared Prosperity & Jubilee Fund",
+   "funder_name": "Ribble Valley Borough Council",
+   "status": "unknown",
+   "official_source_url": null,
+   "evidence": [
+    {
+     "url": "https://ribblevalley.moderngov.co.uk/",
+     "quote": null,
+     "accessed": "2026-12-20"
+    }
+   ],
+   "funder_type": "local_authority",
+   "award": {
+    "min": null,
+    "max": null,
+    "currency": "GBP",
+    "type": "cash",
+    "notes": "Pot of £1,650,810; capital awards e.g. West Bradford Village Hall playground £20,774"
+   },
+   "dates": {
+    "opening": null,
+    "closing": null,
+    "is_rolling": null,
+    "notes": "Last expression-of-interest window closed 5 Jan 2026; current status unknown"
+   },
+   "geography": {
+    "scope": "local",
+    "areas": [
+     "Ribble Valley"
+    ],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": null
+   },
+   "eligible_applicant_types": [
+    "community_group",
+    "other"
+   ],
+   "other_criteria": [
+    {
+     "description": "School eligibility not verified — route via parish council or community group",
+     "requires_confirmation": true
+    }
+   ],
+   "categories": [
+    "community",
+    "grounds"
+   ],
+   "researcher_confidence": "low"
+  },
+  {
+   "grant_name": "I Dig Trees",
+   "funder_name": "TCV (The Conservation Volunteers)",
+   "status": "open",
+   "official_source_url": null,
+   "evidence": [
+    {
+     "url": "report:A",
+     "quote": "Listed as open (secondary source)",
+     "accessed": "2026-12-20"
+    }
+   ],
+   "funder_type": "national_charity",
+   "award": {
+    "min": null,
+    "max": null,
+    "currency": "GBP",
+    "type": "in_kind",
+    "notes": "Free tree packs"
+   },
+   "geography": {
+    "scope": "unknown",
+    "areas": [],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": null
+   },
+   "other_criteria": [
+    {
+     "description": "Trees for publicly accessible land",
+     "requires_confirmation": true
+    }
+   ],
+   "categories": [
+    "environment"
+   ],
+   "researcher_confidence": "low"
+  },
+  {
+   "grant_name": "Sound Foundation instrument grants",
+   "funder_name": "Universal Music UK Sound Foundation",
+   "status": "unknown",
+   "official_source_url": null,
+   "evidence": [
+    {
+     "url": "report:A",
+     "quote": "2025 deadline 25 June 2025",
+     "accessed": "2026-12-20"
+    }
+   ],
+   "funder_type": "trust_foundation",
+   "award": {
+    "min": null,
+    "max": 1000,
+    "currency": "GBP",
+    "type": "equipment",
+    "notes": "Instruments (2025 information)"
+   },
+   "dates": {
+    "opening": null,
+    "closing": null,
+    "is_rolling": null,
+    "notes": "2025 deadline 25 June 2025; 2026/27 round not checked"
+   },
+   "geography": {
+    "scope": "unknown",
+    "areas": [],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": null
+   },
+   "categories": [
+    "music"
+   ],
+   "researcher_confidence": "low",
+   "notes": "Possibly out of date"
+  },
+  {
+   "grant_name": "Hope Beyond",
+   "funder_name": "Benefact Trust (formerly Allchurches)",
+   "status": "unknown",
+   "official_source_url": null,
+   "evidence": [
+    {
+     "url": "report:A",
+     "quote": "Schools and other educational establishments",
+     "accessed": "2026-12-20"
+    }
+   ],
+   "funder_type": "religious",
+   "geography": {
+    "scope": "unknown",
+    "areas": [],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": null
+   },
+   "eligible_applicant_types": [
+    "church",
+    "charity"
+   ],
+   "excluded_expenditure": "Schools and other educational establishments excluded",
+   "categories": [
+    "community"
+   ],
+   "researcher_confidence": "medium"
+  },
+  {
+   "grant_name": "Outdoor Learning Leader grant",
+   "funder_name": "Ernest Cook Trust",
+   "status": "unknown",
+   "official_source_url": "https://www.ernestcooktrust.org.uk/grants",
+   "evidence": [
+    {
+     "url": "https://www.ernestcooktrust.org.uk/grants",
+     "quote": "Schools are not eligible",
+     "accessed": "2026-12-20"
+    }
+   ],
+   "funder_type": "trust_foundation",
+   "award": {
+    "min": null,
+    "max": 20000,
+    "currency": "GBP",
+    "type": "cash",
+    "notes": "Up to £20,000 a year"
+   },
+   "geography": {
+    "scope": "region",
+    "areas": [
+     "Cumbria",
+     "Lancashire"
+    ],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": null
+   },
+   "eligible_applicant_types": [
+    "other"
+   ],
+   "categories": [
+    "outdoor_learning"
+   ],
+   "researcher_confidence": "medium",
+   "notes": "Schools are not eligible"
+  },
+  {
+   "grant_name": "Lancashire Environmental Fund",
+   "funder_name": "Lancashire Environmental Fund",
+   "status": "closed",
+   "official_source_url": null,
+   "evidence": [
+    {
+     "url": "report:A",
+     "quote": "is now closed to applications",
+     "accessed": "2026-12-20"
+    }
+   ],
+   "funder_type": "trust_foundation",
+   "geography": {
+    "scope": "county",
+    "areas": [
+     "Lancashire"
+    ],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": null
+   },
+   "categories": [
+    "environment"
+   ],
+   "researcher_confidence": "high",
+   "notes": "Closed; SUEZ Communities Fund (Grantscape) took over from 7 May 2026"
+  },
+  {
+   "grant_name": "Tesco Stronger Starts",
+   "funder_name": "Tesco",
+   "status": "discontinued",
+   "official_source_url": null,
+   "evidence": [
+    {
+     "url": "report:A",
+     "quote": "now points applicants to Tesco Fruit & Veg grants",
+     "accessed": "2026-12-20"
+    }
+   ],
+   "funder_type": "business",
+   "geography": {
+    "scope": "unknown",
+    "areas": [],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": null
+   },
+   "categories": [
+    "food"
+   ],
+   "researcher_confidence": "high",
+   "notes": "Replaced for new applicants by Tesco Fruit & Veg grants"
+  },
+  {
+   "grant_name": "HARP Foundation",
+   "funder_name": "Community Foundation for Lancashire",
+   "status": "unknown",
+   "official_source_url": "https://www.lancsfoundation.org.uk/grants",
+   "evidence": [
+    {
+     "url": "https://www.lancsfoundation.org.uk/grants",
+     "quote": null,
+     "accessed": "2026-12-20"
+    }
+   ],
+   "funder_type": "community_foundation",
+   "geography": {
+    "scope": "local",
+    "areas": [
+     "Rossendale",
+     "Bury"
+    ],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": "Haslingden or Bury"
+   },
+   "categories": [
+    "community"
+   ],
+   "researcher_confidence": "medium",
+   "notes": "Listed as wrong geography for Barrow"
+  }
+ ],
+ "coverage_notes": {
+  "gaps": [
+   "Second research pass needed on supermarket, utility, Rotary/Lions, Sport England and LCC/RVBC funds"
+  ],
+  "not_checked": [
+   "Asda Foundation",
+   "Aldi",
+   "Sainsbury's",
+   "Morrisons Foundation",
+   "Lidl",
+   "Sport England",
+   "Clitheroe and Whalley Rotary/Lions",
+   "United Utilities",
+   "Electricity North West",
+   "housing associations",
+   "Methodist and Diocese of Blackburn funds",
+   "Lancashire County Council community grants",
+   "Ribble Valley BC culture and sports grants",
+   "DfE breakfast-club funding"
+  ]
+ }
+}

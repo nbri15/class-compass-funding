@@ -1,0 +1,28 @@
+# Optional free scheduler for Phase 2 (Render cron jobs are a paid feature).
+# Runs the plain-Python jobs against your database. Add the repository secret DATABASE_URL first.
+# The schedule is commented out: enable it only when you want automation.
+name: scheduled-jobs
+on:
+  workflow_dispatch:
+  # schedule:
+  #   - cron: "17 5 * * *"   # daily 05:17 UTC
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Monitor approved sources, run due research tasks, audit coverage
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          APP_ENV: production
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
+        run: |
+          flask --app wsgi monitor-sources
+          flask --app wsgi run-jobs
+          flask --app wsgi coverage-audit
+          flask --app wsgi match-all

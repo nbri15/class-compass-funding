@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h4">Compare research sessions</h1>
+<form class="card p-3 mb-3"><div class="small mb-1">Choose two or more batches:</div>
+{% for b in all_batches %}<div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="batch" value="{{ b.id }}" id="b{{ b.id }}" {% if b in batches %}checked{% endif %}><label class="form-check-label small" for="b{{ b.id }}">{{ b.id }}: {{ b.label }}</label></div>{% endfor %}
+<div><button class="btn btn-sm btn-primary mt-2">Compare</button></div></form>
+{% if groups %}
+<p class="small">{{ groups|length }} distinct opportunities · found by more than one session: {{ multi }} · with conflicting values: {{ groups|selectattr('has_conflict')|list|length }}</p>
+{% for g in groups %}
+<div class="card p-3 mb-2 {% if g.has_conflict %}border-start border-4 border-warning{% endif %}">
+<div class="fw-semibold">{{ g.records[0].title }}</div>
+<div class="small-muted mb-1">Found by: {% for r in g.records %}<a href="{{ url_for('research.record', rid=r.id) }}">batch {{ r.batch_id }} (“{{ r.payload.grant_name }}”, {{ r.status }})</a>{% if not loop.last %}; {% endif %}{% endfor %}{% if g.found_by|length == 1 %} — <strong>only one session found this</strong>{% endif %}</div>
+{% if g.records|length > 1 %}<table class="table table-sm small mb-0"><tr><th>Field</th>{% for b in batches %}<th>Batch {{ b.id }}</th>{% endfor %}</tr>
+{% for row in g.rows if row['values'].values()|reject('none')|list %}<tr class="{{ 'conflict' if row.conflict else '' }}"><td>{{ row.field|humanise }}</td>{% for b in batches %}<td>{{ row['values'].get(b.id, '—') if row['values'].get(b.id) is not none else '—' }}</td>{% endfor %}</tr>{% endfor %}</table>{% endif %}
+</div>{% endfor %}
+{% endif %}
+{% endblock %}

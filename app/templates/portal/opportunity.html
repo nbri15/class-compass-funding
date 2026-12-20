@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf, mbadge with context %}
+{% block content %}
+<div class="small mb-2"><a href="{{ url_for('portal.dashboard', sid=s.id) }}">← {{ s.name }}</a></div>
+<h1 class="h4 mb-0">{{ o.name }}</h1><div class="text-muted mb-3">{{ o.funder.name }}</div>
+{% if o.verification_status != 'verified' or o.publication_status != 'published' %}<div class="alert alert-warning small">Admin preview: this record is {{ o.verification_status }} / {{ o.publication_status }} and is not visible to schools.</div>{% endif %}
+<div class="row g-3"><div class="col-lg-7"><div class="card p-3">
+<div class="row text-center mb-3"><div class="col"><div class="small-muted">Potential value</div><div class="fw-semibold">{{ o|award_range }}</div><div class="small">{{ o.award_type|humanise }}</div></div>
+<div class="col"><div class="small-muted">Deadline</div><div class="fw-semibold">{{ o.closing_date|fmt_date if o.closing_date else 'Not published' }}</div><div class="small">{{ o.date_notes or '' }}</div></div>
+<div class="col"><div class="small-muted">Workload</div><div class="fw-semibold">{{ o.workload or 'unknown' }}</div></div>
+<div class="col"><div class="small-muted">Last verified</div><div class="fw-semibold">{{ o.last_checked_at|fmt_date }}</div></div></div>
+<p>{{ o.description or '' }}</p>
+{% if r %}<h2 class="h6">{{ mbadge(r.classification) }} Why this matches</h2><ul class="small">{% for x in r.reasons %}<li>{{ x }}</li>{% endfor %}</ul>
+{% if r.missing %}<h2 class="h6">Information still needed</h2><ul class="small">{% for x in r.missing %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
+{% if r.blockers %}<h2 class="h6">Why it may not be suitable</h2><ul class="small">{% for x in r.blockers %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
+{% else %}<p class="small-muted">Personalised eligibility checks are part of the Standard plan.</p>{% endif %}
+<h2 class="h6">Eligibility requirements</h2><ul class="small"><li>Applicants: {{ o.eligible_applicant_types|listval }}</li><li>Phases: {{ o.eligible_phases|listval }}</li><li>Area: {{ o.geo_rules|selectattr('rule','equalto','include')|map(attribute='area.name')|join(', ') or 'not recorded' }}</li>{% if o.fsm_min_percent is not none %}<li>Minimum FSM: {{ o.fsm_min_percent }}%</li>{% endif %}<li>Match funding: {{ o.match_funding_required }}</li>{% for c in o.criteria %}<li>{{ c.description }}</li>{% endfor %}</ul>
+<h2 class="h6">What it can pay for</h2><p class="small">{{ o.eligible_expenditure or 'Not recorded — check the funder guidance.' }}{% if o.excluded_expenditure %}<br><strong>Not:</strong> {{ o.excluded_expenditure }}{% endif %}</p>
+</div></div>
+<div class="col-lg-5"><div class="card p-3 mb-3"><h2 class="h6">Official funder</h2>{% if o.source_url %}<a href="{{ o.source_url }}" target="_blank" rel="noopener noreferrer">{{ o.source_url }}</a>{% endif %}{% if o.application_url %}<div class="mt-1"><a href="{{ o.application_url }}" target="_blank" rel="noopener noreferrer">Application page</a></div>{% endif %}
+<p class="small-muted mt-2 mb-0">Always confirm details on the funder's page. Class Compass never submits applications.</p></div>
+<div class="card p-3"><h2 class="h6">Application support</h2><p class="small">{{ drafting_reason }}</p>
+<form method="post" action="{{ url_for('portal.application_new', sid=s.id) }}">{{ csrf() }}<input type="hidden" name="opportunity_id" value="{{ o.id }}"><button class="btn btn-sm btn-primary">Start planning an application</button></form></div></div></div>
+{% endblock %}

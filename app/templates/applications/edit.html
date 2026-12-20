@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf, copybox with context %}
+{% block content %}
+<div class="small mb-2"><a href="{{ url_for('portal.dashboard', sid=a.school_id) }}">← {{ a.school.name }}</a></div>
+<h1 class="h4">Application plan: {{ a.opportunity.name }}</h1>
+<div class="alert alert-{{ 'success' if drafting_allowed else 'warning' }} small"><strong>Writing rules:</strong> {{ drafting_reason }} Everything here must be in the school's own words and based on real information. Class Compass never submits applications.</div>
+<form method="post">{{ csrf() }}
+<div class="row g-3"><div class="col-lg-7">
+<div class="card p-3 mb-3"><div class="row g-2">
+<div class="col-md-8"><label class="form-label">Project title</label><input class="form-control" name="project_title" value="{{ a.project_title or '' }}"></div>
+<div class="col-md-4"><label class="form-label">Status</label><select class="form-select" name="status">{% for st in vocab.APPLICATION_STATUSES %}<option {% if a.status==st %}selected{% endif %}>{{ st }}</option>{% endfor %}</select></div>
+<div class="col-12"><label class="form-label">Project plan (your words)</label><textarea class="form-control" name="project_summary" rows="4">{{ a.project_summary or '' }}</textarea></div>
+<div class="col-12"><label class="form-label">Evidence of need (your words; no pupil-identifiable information)</label><textarea class="form-control" name="need_evidence" rows="3">{{ a.need_evidence or '' }}</textarea></div>
+<div class="col-md-6"><label class="form-label">Project lead</label><input class="form-control" name="lead_name" value="{{ a.lead_name or '' }}"></div>
+<div class="col-md-3"><label class="form-label">Amount requested £</label><input class="form-control" name="amount_requested" value="{{ a.amount_requested if a.amount_requested is not none else '' }}"></div>
+<div class="col-md-3"><label class="form-label">Date you submitted</label><input class="form-control" type="date" name="submitted_on" value="{{ a.submitted_on or '' }}"></div>
+</div></div>
+<div class="card p-3 mb-3"><h2 class="h6">Budget plan</h2>
+<table class="table table-sm"><thead><tr><th>Item</th><th>£</th><th>Quote obtained</th></tr></thead><tbody id="budget">
+{% for b in a.budget_lines or [] %}<tr><td><input class="form-control form-control-sm" name="budget_item" value="{{ b.item }}"></td><td><input class="form-control form-control-sm" name="budget_amount" value="{{ b.amount }}"></td><td><input type="checkbox" name="budget_quote" value="{{ loop.index0 }}" {% if b.quote_obtained %}checked{% endif %}></td></tr>{% endfor %}
+</tbody></table>
+<template id="budget-row"><tr><td><input class="form-control form-control-sm" name="budget_item"></td><td><input class="form-control form-control-sm" name="budget_amount"></td><td><input type="checkbox" name="budget_quote" value="__IDX__"></td></tr></template>
+<button type="button" class="btn btn-sm btn-outline-secondary js-add-row" data-template="budget-row" data-target="budget">Add line</button>
+<span class="small ms-2">Total: <strong>{{ budget_total|money }}</strong>{% if a.opportunity.max_award and budget_total > a.opportunity.max_award %} <span class="text-danger">exceeds the funder maximum ({{ a.opportunity.max_award|money }})</span>{% endif %}</span></div>
+<div class="card p-3 mb-3"><h2 class="h6">Measurable outcomes</h2>
+<table class="table table-sm"><tbody id="outcomes">{% for x in a.outcomes or [] %}<tr><td><input class="form-control form-control-sm" name="outcome_measure" value="{{ x.measure }}"></td><td><input class="form-control form-control-sm" name="outcome_target" value="{{ x.target }}"></td></tr>{% endfor %}</tbody></table>
+<template id="outcome-row"><tr><td><input class="form-control form-control-sm" name="outcome_measure" placeholder="e.g. pupils taking part"></td><td><input class="form-control form-control-sm" name="outcome_target" placeholder="target you can genuinely measure"></td></tr></template>
+<button type="button" class="btn btn-sm btn-outline-secondary js-add-row" data-template="outcome-row" data-target="outcomes">Add outcome</button></div>
+</div>
+<div class="col-lg-5">
+<div class="card p-3 mb-3"><h2 class="h6">Evidence checklist</h2>
+{% for c in a.checklist or [] %}<div class="form-check"><input class="form-check-input" type="checkbox" name="check_done" value="{{ loop.index0 }}" id="ck{{ loop.index0 }}" {% if c.done %}checked{% endif %}><label class="form-check-label small" for="ck{{ loop.index0 }}">{{ c.item }}</label></div>{% endfor %}
+<input class="form-control form-control-sm mt-2" name="check_new" placeholder="Add checklist item"></div>
+<div class="card p-3 mb-3"><h2 class="h6">Outcome (after decision)</h2>
+<div class="row g-2"><div class="col-6"><input class="form-control form-control-sm" name="amount_awarded" placeholder="£ awarded" value="{{ a.outcome.amount_awarded if a.outcome and a.outcome.amount_awarded is not none else '' }}"></div><div class="col-6"><input class="form-control form-control-sm" type="date" name="decision_date" value="{{ a.outcome.decision_date if a.outcome and a.outcome.decision_date else '' }}"></div>
+<div class="col-12"><input class="form-control form-control-sm" name="non_cash_award" placeholder="Non-cash award (e.g. 105 trees)" value="{{ a.outcome.non_cash_award if a.outcome and a.outcome.non_cash_award else '' }}"></div></div>
+<div class="small-muted mt-1">Saved when status is successful or unsuccessful.</div></div>
+<div class="card p-3 mb-3"><label class="form-label">Notes</label><textarea class="form-control" name="notes" rows="3">{{ a.notes or '' }}</textarea></div>
+<button class="btn btn-primary">Save</button>
+</div></div></form>
+{% if prompt %}<div class="card p-3 mt-3"><h2 class="h6">Drafting helper prompt (permitted by this funder)</h2><p class="small">Uses only what you've entered above and leaves gaps for you to fill. Review and rewrite before using.</p>{{ copybox(prompt, 'draft', 14) }}</div>
+{% elif drafting_allowed and not support %}<p class="small-muted mt-3">Drafting help is part of the Pro plan.</p>{% endif %}
+{% endblock %}

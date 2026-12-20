@@ -1,0 +1,2 @@
+{% extends "base.html" %}
+{% block content %}<h1 class="h4">Choose a school</h1><div class="list-group" style="max-width:600px">{% for s in schools %}<a class="list-group-item list-group-item-action" href="{{ url_for('portal.dashboard', sid=s.id) }}">{{ s.name }} <span class="text-muted small">{{ s.urn }}</span></a>{% endfor %}</div>{% endblock %}

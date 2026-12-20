@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf with context %}
+{% block content %}
+<h1 class="h4">{{ s.name }}</h1><div class="small text-break mb-2"><a href="{{ s.url }}" rel="noopener noreferrer" target="_blank">{{ s.url }}</a> · {{ s.source_type }} · every {{ s.check_interval_hours }}h · {{ s.terms_notes or '' }}</div>
+{% if diff %}<div class="card p-3 mb-3"><div class="d-flex justify-content-between"><h2 class="h6">Latest change</h2>
+<form method="post" action="{{ url_for('research.source_action', sid=s.id, action='reviewed') }}">{{ csrf() }}<button class="btn btn-sm btn-outline-success">Mark reviewed</button></form></div>
+{% for d in diff %}<div class="row small mb-1"><div class="col-6 diff-old">{{ d.old }}</div><div class="col-6 diff-new">{{ d.new }}</div></div>{% endfor %}</div>{% endif %}
+<div class="card p-2"><table class="table table-sm mb-0"><tr><th>Fetched</th><th>HTTP</th><th>Hash</th><th>Changed</th><th>Reviewed</th></tr>
+{% for n in snaps %}<tr><td class="small">{{ n.fetched_at.strftime('%d %b %Y %H:%M') }}</td><td>{{ n.http_status }}</td><td class="small font-monospace">{{ n.content_hash[:12] }}</td><td>{{ 'yes' if n.changed else 'baseline' }}</td><td>{{ 'yes' if n.reviewed else 'no' }}</td></tr>{% else %}<tr><td class="text-muted">No snapshots yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

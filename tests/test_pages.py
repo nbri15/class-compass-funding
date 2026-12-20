@@ -1,0 +1,71 @@
+import io
+import json
+from pathlib import Path
+
+from app.models import FundingOpportunity, ImportBatch, ImportedRecord, ResearchAgent, School
+from tests.factories import make_opp
+
+SEED = Path(__file__).resolve().parent.parent / "seed_data"
+
+
+def test_admin_pages_render(admin_client, app):
+    from app.extensions import db
+    o = make_opp("Render me", areas=("Lancashire",))
+    db.session.commit()
+    s = School.query.filter_by(urn="119397").first()
+    a = ResearchAgent.query.first()
+    for path in ["/admin/", "/admin/opportunities/", f"/admin/opportunities/{o.id}", f"/admin/opportunities/{o.id}/edit",
+                 "/admin/opportunities/new", "/admin/research/agents", f"/admin/research/agents/{a.id}",
+                 f"/admin/research/agents/{a.id}/prompt", "/admin/research/tasks", "/admin/research/imports",
+                 "/admin/research/coverage", "/admin/research/sources", "/admin/research/logs",
+                 "/admin/verification/", f"/admin/verification/{o.id}", "/admin/schools/", f"/admin/schools/{s.id}",
+                 f"/admin/schools/{s.id}/edit", "/admin/schools/new", "/admin/schools/import-gias", "/admin/users",
+                 "/admin/settings", "/admin/audit", "/admin/research/schema.json", "/admin/research/template.csv",
+                 "/admin/backup.json", "/portal/", f"/portal/school/{s.id}", "/portal/plans"]:
+        r = admin_client.get(path)
+        assert r.status_code == 200, (path, r.status_code)
+
+
+def test_full_import_review_flow_via_http(admin_client, app):
+    text = (SEED / "report_a_funding_report.json").read_text(encoding="utf-8")
+    r = admin_client.post("/admin/research/imports/new", data={"label": "A", "pasted": text}, follow_redirects=True)
+    assert r.status_code == 200 and "staged for review" in r.get_data(as_text=True)
+    b = ImportBatch.query.first()
+    rec = ImportedRecord.query.filter_by(batch_id=b.id).first()
+    assert admin_client.get(f"/admin/research/records/{rec.id}").status_code == 200
+    admin_client.post(f"/admin/research/records/{rec.id}/approve")
+    o = FundingOpportunity.query.first()
+    assert o and o.publication_status == "draft"
+    r = admin_client.post("/admin/research/imports/new", data={"label": "B", "pasted":
+                          (SEED / "report_b_funding_audit.json").read_text(encoding="utf-8")}, follow_redirects=True)
+    b2 = ImportBatch.query.order_by(ImportBatch.id.desc()).first()
+    assert admin_client.get(f"/admin/research/imports/compare?batch={b.id}&batch={b2.id}").status_code == 200
+    s = School.query.filter_by(urn="119397").first()
+    admin_client.post(f"/admin/schools/{s.id}/match")
+    r = admin_client.post(f"/admin/schools/{s.id}/report", data={"include_unverified": "1"}, follow_redirects=True)
+    assert "ADMIN DRAFT" in r.get_data(as_text=True)
+
+
+def test_pdf_upload_is_stored_for_review(admin_client, app):
+    from pypdf import PdfWriter
+    w = PdfWriter()
+    w.add_blank_page(width=200, height=200)
+    buf = io.BytesIO()
+    w.write(buf)
+    buf.seek(0)
+    r = admin_client.post("/admin/research/imports/new", data={"label": "pdf", "file": (buf, "report.pdf")},
+                          content_type="multipart/form-data", follow_redirects=True)
+    assert r.status_code == 200 and "Conversion prompt" in r.get_data(as_text=True)
+    assert ImportBatch.query.filter_by(input_type="pdf").count() == 1
+
+
+def test_application_flow(school_client, app):
+    from app.extensions import db
+    o = make_opp("Apply to me", areas=("Lancashire",), published=True)
+    o.third_party_writing_policy = "prohibited"
+    db.session.commit()
+    s = School.query.filter_by(urn="119397").first()
+    r = school_client.post(f"/portal/school/{s.id}/applications/new", data={"opportunity_id": o.id})
+    assert r.status_code == 302
+    page = school_client.get(r.headers["Location"]).get_data(as_text=True)
+    assert "must write it" in page and "Drafting helper prompt" not in page

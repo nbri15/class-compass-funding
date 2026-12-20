@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf with context %}
+{% block content %}
+<h1 class="h4">{{ 'Edit' if s else 'New' }} school profile</h1>
+<p class="small-muted">School-level information only — never individual pupil records. For each field, record where it came from.</p>
+<form method="post">{{ csrf() }}
+<div class="card p-3 mb-3"><table class="table table-sm mb-0"><tr><th style="width:22%">Field</th><th>Value</th><th style="width:18%">Basis</th><th style="width:28%">Source</th></tr>
+{% for f in fields %}{% set v = s[f] if s else none %}{% set p = (s.provenance or {}).get(f, {}) if s else {} %}
+<tr><td>{{ f|humanise }}</td><td>
+{% if f == 'phase' %}<select class="form-select form-select-sm" name="phase"><option value="">unknown</option>{% for x in vocab.PHASES %}<option {% if v==x %}selected{% endif %}>{{ x }}</option>{% endfor %}</select>
+{% elif f == 'school_type' %}<select class="form-select form-select-sm" name="school_type"><option value="">unknown</option>{% for x in vocab.SCHOOL_TYPES %}<option {% if v==x %}selected{% endif %}>{{ x }}</option>{% endfor %}</select>
+{% elif f in ['has_pta','pta_is_registered_charity'] %}<select class="form-select form-select-sm" name="{{ f }}"><option value="">unknown</option><option value="yes" {% if v == true %}selected{% endif %}>yes</option><option value="no" {% if v == false %}selected{% endif %}>no</option></select>
+{% elif f in ['funding_priorities','previous_funding','other_eligibility_info'] %}<textarea class="form-control form-control-sm" name="{{ f }}" rows="2">{{ v or '' }}</textarea>
+{% else %}<input class="form-control form-control-sm" name="{{ f }}" value="{{ v if v is not none else '' }}">{% endif %}</td>
+<td><select class="form-select form-select-sm" name="{{ f }}__basis">{% for b in vocab.PROVENANCE %}<option value="{{ b }}" {% if p.get('basis', 'unverified')==b %}selected{% endif %}>{{ vocab.PROVENANCE_LABELS[b] }}</option>{% endfor %}</select></td>
+<td><input class="form-control form-control-sm" name="{{ f }}__source" value="{{ p.get('source','') }}"></td></tr>{% endfor %}
+</table></div>
+<div class="card p-3 mb-3"><div class="row g-2">
+<div class="col-md-4"><label class="form-label">PTA / Friends group name</label><input class="form-control" name="pta_name" value="{{ s.pta_name if s and s.pta_name else '' }}"></div>
+<div class="col-md-2"><label class="form-label">PTA charity no.</label><input class="form-control" name="pta_charity_number" value="{{ s.pta_charity_number if s and s.pta_charity_number else '' }}"></div>
+<div class="col-md-2"><label class="form-label">Plan</label><select class="form-select" name="plan_code">{% for p in plans %}<option value="{{ p.code }}" {% if s and s.plan_code==p.code %}selected{% endif %}>{{ p.name }}</option>{% endfor %}</select></div>
+<div class="col-md-2"><label class="form-label">Pilot access until</label><input class="form-control" type="date" name="pilot_access_until" value="{{ s.pilot_access_until if s and s.pilot_access_until else '' }}"></div>
+<div class="col-md-2"><label class="form-label">Trust (MAT)</label><select class="form-select" name="trust_id"><option value="">—</option>{% for t in trusts %}<option value="{{ t.id }}" {% if s and s.trust_id==t.id %}selected{% endif %}>{{ t.name }}</option>{% endfor %}</select></div>
+<div class="col-12"><label class="form-label">Notes</label><textarea class="form-control" name="notes" rows="3">{{ s.notes if s and s.notes else '' }}</textarea></div></div></div>
+<button class="btn btn-primary">Save</button></form>
+{% endblock %}

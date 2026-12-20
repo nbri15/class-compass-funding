@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf with context %}
+{% block content %}
+<h1 class="h4">Settings</h1>
+<form method="post">{{ csrf() }}
+<div class="row g-3">
+<div class="col-lg-6"><div class="card p-3">
+  <h2 class="h6">AI spending</h2>
+  <p class="small-muted">Paid AI API calls are blocked while this is £0. Each agent also needs its own monthly limit above £0. Phase 1 needs no API at all.</p>
+  <label class="form-label">Global monthly limit (£)</label><input class="form-control" name="global_limit" value="{{ global_limit }}" inputmode="decimal">
+  <div class="small mt-2">Spent this month: £{{ '%.2f'|format(spend) }}</div>
+</div></div>
+<div class="col-lg-6"><div class="card p-3">
+  <h2 class="h6">Plans (indicative prices — no payments are taken)</h2>
+  {% for p in plans %}<div class="row mb-2 align-items-center"><div class="col-5">{{ p.name }}</div><div class="col-7"><div class="input-group input-group-sm"><span class="input-group-text">£/year</span><input class="form-control" name="price_{{ p.code }}" value="{{ p.annual_price_gbp if p.annual_price_gbp is not none else '' }}"></div></div></div>{% endfor %}
+  <p class="small-muted mb-0">Give a school free pilot access from its profile ("Pilot access until").</p>
+</div></div>
+</div>
+<button class="btn btn-primary mt-3">Save settings</button>
+</form>
+<div class="card p-3 mt-3"><h2 class="h6">Backups</h2><p class="small mb-1">Download a JSON export of all tables (password hashes and stored PDFs excluded): <a href="{{ url_for('admin.backup') }}">download backup</a>. For full database backups use <code>scripts/backup_db.sh</code> (pg_dump) from your Mac — see README.</p></div>
+{% endblock %}

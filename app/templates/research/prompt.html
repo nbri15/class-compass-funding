@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% from "_macros.html" import copybox with context %}
+{% block content %}
+<h1 class="h4">Research prompt — {{ agent.name }}{% if task %} · task #{{ task.id }}{% endif %}</h1>
+<ol class="small">
+  <li>Copy the prompt and paste it into Claude (a new chat with web search on).</li>
+  <li>When Claude replies, copy its whole reply (the JSON block is enough).</li>
+  <li>Go to <a href="{{ url_for('research.imports') }}">Research imports</a>, choose this agent{% if task %} and task #{{ task.id }}{% endif %}, paste, and submit. Nothing is published until you review, verify and publish it.</li>
+</ol>
+{{ copybox(prompt, 'prompt', 28) }}
+{% if agent.key == 'verification' %}<p class="small-muted mt-2">To verify specific records, add <code>?ids=1,2,3</code> to this page's address.</p>{% endif %}
+{% endblock %}

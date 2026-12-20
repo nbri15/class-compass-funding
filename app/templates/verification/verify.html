@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf with context %}
+{% block content %}
+<h1 class="h4">Verify: {{ o.name }}</h1>
+<div class="row g-3"><div class="col-lg-6"><div class="card p-3">
+<p class="small">Open the funder's <strong>own</strong> page{% if o.source_url %} (<a href="{{ o.source_url }}" rel="noopener noreferrer" target="_blank">{{ o.source_url }}</a>){% endif %} and compare it with our record. If anything differs, edit the record first, then come back.</p>
+<form method="post">{{ csrf() }}
+<input type="hidden" name="proposal_id" value="{{ request.args.proposal or '' }}">
+<label class="form-label">Outcome</label>
+<select class="form-select mb-2" name="outcome"><option value="confirmed">Confirmed — record matches official source</option><option value="discrepancy">Discrepancy — official source differs</option><option value="expired">Expired / closed — record as closed</option><option value="not_found">Not found on official source</option></select>
+<label class="form-label">Fields checked on the official page</label>
+{% for f in core_fields %}<div class="form-check"><input class="form-check-input" type="checkbox" name="fields_checked" value="{{ f }}" id="f_{{ f }}"><label class="form-check-label" for="f_{{ f }}">{{ f|humanise }}{% if f in required %} <span class="text-danger">*</span>{% endif %}</label></div>{% endfor %}
+<div class="small-muted mb-2">* required to mark as verified</div>
+<input class="form-control mb-2" name="evidence_url" placeholder="Official URL checked" value="{{ o.source_url or '' }}">
+<textarea class="form-control mb-2" name="evidence_excerpt" rows="2" placeholder="Short quote from the official page (optional)"></textarea>
+<textarea class="form-control mb-2" name="notes" rows="2" placeholder="Notes"></textarea>
+<button class="btn btn-success">Record verification</button></form></div></div>
+<div class="col-lg-6"><div class="card p-3 small">
+<strong>Our record</strong>
+<ul class="mb-0"><li>Status: {{ o.status }}; opens {{ o.opening_date|fmt_date }}; closes {{ o.closing_date|fmt_date }} {{ o.date_notes or '' }}</li>
+<li>Award: {{ o|award_range }} ({{ o.award_type }})</li><li>Applicants: {{ o.eligible_applicant_types|listval }}; phases: {{ o.eligible_phases|listval }}</li>
+<li>Geography: {{ o.geo_rules|map(attribute='area.name')|join(', ') or 'not set' }}</li><li>FSM min: {{ o.fsm_min_percent or '—' }}; deprivation: {{ o.deprivation }}</li>
+<li>AI drafting: {{ o.ai_drafting_policy }}; third-party writers: {{ o.third_party_writing_policy }}</li>
+{% if o.open_conflicts %}<li class="text-danger">{{ o.open_conflicts|length }} open conflict(s) must be resolved before confirming.</li>{% endif %}</ul></div></div></div>
+{% endblock %}

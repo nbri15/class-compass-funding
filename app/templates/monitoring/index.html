@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf with context %}
+{% block content %}
+<h1 class="h4">Source monitoring</h1>
+<p class="small-muted">Plain Python checks of approved official pages: robots.txt respected, polite per-site delays, and page hashes so unchanged pages are never re-analysed. Changes flag linked grants for re-verification. Run on a schedule with <code>flask monitor-sources</code>.</p>
+<div class="row g-3"><div class="col-lg-8"><div class="card p-2"><table class="table table-sm mb-0">
+<tr><th>Source</th><th>Approved</th><th>Last check</th><th>Status</th><th></th></tr>
+{% for s in rows %}<tr><td><a href="{{ url_for('research.source_detail', sid=s.id) }}">{{ s.name }}</a><div class="small-muted text-break">{{ s.url }}</div></td>
+<td>{% if s.approved %}<span class="badge text-bg-success">yes{% if not s.monitor_enabled %}, paused{% endif %}</span>{% else %}<span class="badge text-bg-secondary">no</span>{% endif %}</td>
+<td class="small">{{ s.last_checked_at|fmt_date }}</td><td class="small">{{ s.last_status or '—' }}{% if s.consecutive_failures %} ({{ s.consecutive_failures }} fails){% endif %}</td>
+<td class="text-nowrap">{% if not s.approved or not s.monitor_enabled %}<form class="d-inline" method="post" action="{{ url_for('research.source_action', sid=s.id, action='approve') }}">{{ csrf() }}<button class="btn btn-sm btn-outline-success" data-confirm="Confirm this site's terms allow automated checking?">Approve</button></form>{% else %}<form class="d-inline" method="post" action="{{ url_for('research.source_action', sid=s.id, action='disable') }}">{{ csrf() }}<button class="btn btn-sm btn-outline-secondary">Pause</button></form>{% endif %}
+<form class="d-inline" method="post" action="{{ url_for('research.source_action', sid=s.id, action='check') }}">{{ csrf() }}<button class="btn btn-sm btn-outline-primary">Check now</button></form></td></tr>{% endfor %}
+</table></div></div>
+<div class="col-lg-4"><div class="card p-3"><h2 class="h6">Add source</h2>
+<form method="post">{{ csrf() }}
+<input class="form-control mb-2" name="name" placeholder="Name"><input class="form-control mb-2" name="url" placeholder="https://..." required>
+<select class="form-select mb-2" name="source_type">{% for t in ['funder_page','rss','api','newsletter','cvs_bulletin','aggregator'] %}<option>{{ t }}</option>{% endfor %}</select>
+<select class="form-select mb-2" name="opportunity_id"><option value="">Linked opportunity (optional)</option>{% for o in opps %}<option value="{{ o.id }}">{{ o.name }}</option>{% endfor %}</select>
+<select class="form-select mb-2" name="area_id"><option value="">Area (optional)</option>{% for a in areas %}<option value="{{ a.id }}">{{ a.name }}</option>{% endfor %}</select>
+<textarea class="form-control mb-2" name="terms_notes" rows="2" placeholder="Terms / access notes"></textarea>
+<button class="btn btn-primary">Add</button></form></div></div></div>
+{% endblock %}

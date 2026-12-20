@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf, vbadge, sbadge with context %}
+{% block content %}
+<h1 class="h4">Verification queue</h1>
+<p class="small-muted">Unverified, disputed, flagged or stale (not checked since {{ stale|fmt_date }}) records. Nothing reaches schools until it is verified against the funder's own page and published.
+{% if agent %}<a href="{{ url_for('research.agent_prompt', aid=agent.id) }}">Generate a verification prompt</a> for the next 10.{% endif %}</p>
+{% if proposals %}<div class="card p-3 mb-3"><h2 class="h6">Verification agent proposals (not yet accepted)</h2>
+<table class="table table-sm mb-0">{% for v in proposals %}<tr><td><a href="{{ url_for('opps.detail', oid=v.opportunity_id) }}">{{ v.opportunity.name }}</a></td><td class="small untrusted" style="max-height:120px">{{ v.notes }}</td><td class="small">{% if v.evidence_url %}<a href="{{ v.evidence_url }}" rel="noopener noreferrer" target="_blank">evidence</a>{% endif %}</td>
+<td class="text-nowrap"><form class="d-inline" method="post" action="{{ url_for('verify.proposal', vid=v.id, action='use') }}">{{ csrf() }}<button class="btn btn-sm btn-primary">Check &amp; record</button></form>
+<form class="d-inline" method="post" action="{{ url_for('verify.proposal', vid=v.id, action='dismiss') }}">{{ csrf() }}<button class="btn btn-sm btn-outline-secondary">Dismiss</button></form></td></tr>{% endfor %}</table></div>{% endif %}
+<div class="card p-2"><table class="table table-sm mb-0"><tr><th>Grant</th><th>Status</th><th>Closes</th><th>Verification</th><th>Last checked</th><th>Why queued</th><th></th></tr>
+{% for o in rows %}<tr><td><a href="{{ url_for('opps.detail', oid=o.id) }}">{{ o.name }}</a><div class="small-muted">{{ o.funder.name }}</div></td><td>{{ sbadge(o.status) }}</td><td class="small">{{ o.closing_date|fmt_date }}</td><td>{{ vbadge(o.verification_status) }}</td><td class="small">{{ o.last_checked_at|fmt_date }}</td>
+<td class="small">{% if o.verification_status != 'verified' %}not verified{% endif %}{% if o.needs_reverification %} · flagged{% endif %}{% if o.open_conflicts %} · {{ o.open_conflicts|length }} conflict(s){% endif %}{% if o.verification_status=='verified' and o.last_checked_at and o.last_checked_at < stale %} · stale{% endif %}</td>
+<td><a class="btn btn-sm btn-success" href="{{ url_for('verify.verify', oid=o.id) }}">Verify</a></td></tr>{% else %}<tr><td colspan="7" class="text-muted">Queue is empty.</td></tr>{% endfor %}</table></div>
+{% endblock %}

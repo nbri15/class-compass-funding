@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf with context %}
+{% block content %}
+<h1 class="h4">Accounts</h1>
+<div class="row g-3"><div class="col-lg-7"><div class="card p-3">
+<table class="table table-sm"><tr><th>Email</th><th>Role</th><th>School / trust</th><th>Last login</th><th></th></tr>
+{% for u in users %}<tr><td>{{ u.email }}</td><td>{{ u.role }}</td><td>{{ u.school.name if u.school else '' }}</td><td class="small">{{ u.last_login_at.strftime('%d %b %Y') if u.last_login_at else 'never' }}</td>
+<td><form method="post" action="{{ url_for('admin.toggle_user', uid=u.id) }}">{{ csrf() }}<button class="btn btn-sm btn-outline-secondary">{{ 'Disable' if u.is_active_account else 'Enable' }}</button></form></td></tr>{% endfor %}
+</table></div></div>
+<div class="col-lg-5"><div class="card p-3"><h2 class="h6">Create account</h2>
+<form method="post">{{ csrf() }}
+<div class="mb-2"><input class="form-control" name="email" type="email" placeholder="Email" required></div>
+<div class="mb-2"><input class="form-control" name="name" placeholder="Name"></div>
+<div class="mb-2"><select class="form-select" name="role"><option value="school">School user</option><option value="admin">Administrator</option></select></div>
+<div class="mb-2"><select class="form-select" name="school_id"><option value="">— school —</option>{% for s in schools %}<option value="{{ s.id }}">{{ s.name }} ({{ s.urn }})</option>{% endfor %}</select></div>
+<div class="mb-2"><select class="form-select" name="trust_id"><option value="">— or trust (MAT) —</option>{% for t in trusts %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}</select></div>
+<div class="mb-2"><input class="form-control" name="password" type="password" placeholder="Initial password (min 10)" minlength="10" required></div>
+<button class="btn btn-primary">Create</button></form></div></div></div>
+{% endblock %}

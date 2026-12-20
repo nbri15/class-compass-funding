@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% from "_macros.html" import vbadge, pbadge, sbadge with context %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><h1 class="h4">Funding database</h1><a class="btn btn-primary btn-sm" href="{{ url_for('opps.edit') }}">Add opportunity manually</a></div>
+<form class="row g-2 mb-3">
+  <div class="col-md-3"><input class="form-control form-control-sm" name="q" value="{{ request.args.q or '' }}" placeholder="Search grant or funder"></div>
+  <div class="col-md-2"><select class="form-select form-select-sm" name="status"><option value="">Any status</option>{% for s in vocab.OPP_STATUSES %}<option {% if request.args.status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><select class="form-select form-select-sm" name="verification"><option value="">Any verification</option>{% for s in vocab.VERIFICATION_STATUSES %}<option {% if request.args.verification==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><select class="form-select form-select-sm" name="publication"><option value="">Draft + published</option>{% for s in vocab.PUBLICATION_STATUSES %}<option {% if request.args.publication==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><select class="form-select form-select-sm" name="category"><option value="">Any category</option>{% for c in categories %}<option value="{{ c.slug }}" {% if request.args.category==c.slug %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-1"><button class="btn btn-sm btn-outline-primary w-100">Filter</button></div>
+</form>
+<div class="card p-2"><table class="table table-sm table-hover mb-0">
+<tr><th>Grant</th><th>Value</th><th>Status</th><th>Closes</th><th>Verification</th><th>Published</th><th>Last checked</th><th>Flags</th></tr>
+{% for o in rows %}
+<tr><td><a href="{{ url_for('opps.detail', oid=o.id) }}">{{ o.name }}</a><div class="small-muted">{{ o.funder.name }}</div></td>
+<td class="small">{{ o|award_range }} <span class="text-muted">{{ o.award_type }}</span></td><td>{{ sbadge(o.status) }}</td>
+<td class="small text-nowrap">{{ o.closing_date|fmt_date }}</td><td>{{ vbadge(o.verification_status) }}</td><td>{{ pbadge(o.publication_status) }}</td>
+<td class="small">{{ o.last_checked_at|fmt_date }}</td>
+<td class="small">{% if o.open_conflicts %}<span class="badge text-bg-warning">{{ o.open_conflicts|length }} conflict(s)</span>{% endif %}{% if o.needs_reverification %} <span class="badge text-bg-danger">re-verify</span>{% endif %}</td></tr>
+{% else %}<tr><td colspan="8" class="text-muted">No opportunities match. Start by importing research.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

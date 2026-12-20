@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf with context %}
+{% block content %}
+<h1 class="h4">Import schools from Get Information About Schools</h1>
+<div class="card p-3" style="max-width:720px">
+<ol class="small"><li>Download the establishment fields CSV from <a href="https://get-information-schools.service.gov.uk/Downloads" target="_blank" rel="noopener noreferrer">GIAS downloads</a>.</li><li>Upload it here. Schools are matched by URN; school-level public fields are marked “publicly verified”. Closed establishments are skipped.</li></ol>
+<form method="post" enctype="multipart/form-data">{{ csrf() }}
+<input class="form-control mb-2" type="file" name="file" accept=".csv" required>
+<input class="form-control mb-2" name="la" value="Lancashire" placeholder="Local authority filter (blank = all)">
+<button class="btn btn-primary">Import</button></form></div>
+{% endblock %}

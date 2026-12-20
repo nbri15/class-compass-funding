@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between"><h1 class="h4">School profiles</h1><div><a class="btn btn-sm btn-primary" href="{{ url_for('schools.edit') }}">Add school</a> <a class="btn btn-sm btn-outline-primary" href="{{ url_for('schools.gias') }}">Import from GIAS CSV</a></div></div>
+<form class="my-2" style="max-width:420px"><input class="form-control form-control-sm" name="q" value="{{ q }}" placeholder="Search by name or URN"></form>
+<div class="card p-2"><table class="table table-sm mb-0"><tr><th>School</th><th>URN</th><th>LA / district</th><th>Phase</th><th>Pupils</th><th>FSM %</th><th>Plan</th></tr>
+{% for s in rows %}<tr><td><a href="{{ url_for('schools.detail', sid=s.id) }}">{{ s.name }}</a></td><td>{{ s.urn or '' }}</td><td class="small">{{ s.local_authority or '' }} / {{ s.district or '' }}</td><td>{{ s.phase or '' }}</td><td>{{ s.pupils or '' }}</td><td>{{ s.fsm_percent if s.fsm_percent is not none else '' }}</td><td class="small">{{ s.effective_plan() }}{% if s.pilot_access_until and s.pilot_access_until >= today %} (pilot){% endif %}</td></tr>{% else %}<tr><td class="text-muted">No schools.</td></tr>{% endfor %}</table></div>
+{% endblock %}

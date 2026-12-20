@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf, vbadge, sbadge with context %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Administration dashboard</h1>
+  <div><a class="btn btn-primary btn-sm" href="{{ url_for('research.imports') }}">Import research</a>
+  <a class="btn btn-outline-primary btn-sm" href="{{ url_for('verify.queue') }}">Verification queue</a></div>
+</div>
+{% if failed %}
+<div class="alert alert-danger"><strong>{{ failed|length }} failed research job(s).</strong>
+  {% for t in failed[:3] %}<div class="small">#{{ t.id }} {{ t.title }} — {{ t.last_error }}</div>{% endfor %}
+  <a href="{{ url_for('research.tasks', status='failed') }}">Review failed jobs</a></div>
+{% endif %}
+<div class="row g-3 mb-4">
+  {% for num, lbl, link in [
+    (total, 'Funding opportunities', url_for('opps.index')),
+    (active, 'Open now', url_for('opps.index', status='open')),
+    (upcoming, 'Upcoming', url_for('opps.index', status='upcoming')),
+    (expired, 'Expired / closed', url_for('opps.index', status='closed')),
+    (awaiting, 'Awaiting verification', url_for('verify.queue')),
+    (staged, 'Imported, awaiting review', url_for('research.imports')),
+    (tasks_open, 'Open research tasks', url_for('research.tasks')),
+    (schools_with_accounts ~ ' / ' ~ schools_total, 'Schools using service / profiles', url_for('schools.index')),
+  ] %}
+  <div class="col-6 col-md-3"><a class="text-decoration-none" href="{{ link }}"><div class="card stat p-3 h-100"><div class="num">{{ num }}</div><div class="lbl">{{ lbl }}</div></div></a></div>
+  {% endfor %}
+</div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card p-3 h-100"><h2 class="h6">Upcoming deadlines (60 days)</h2>
+    <table class="table table-sm mb-0">{% for o in deadlines %}<tr><td><a href="{{ url_for('opps.detail', oid=o.id) }}">{{ o.name }}</a><div class="small-muted">{{ o.funder.name }}</div></td><td class="text-nowrap">{{ o.closing_date|fmt_date }}</td><td>{{ vbadge(o.verification_status) }}</td></tr>
+    {% else %}<tr><td class="text-muted">No recorded deadlines in the next 60 days.</td></tr>{% endfor %}</table></div></div>
+  <div class="col-lg-6"><div class="card p-3 h-100"><h2 class="h6">Recently added</h2>
+    <table class="table table-sm mb-0">{% for o in recent %}<tr><td><a href="{{ url_for('opps.detail', oid=o.id) }}">{{ o.name }}</a><div class="small-muted">{{ o.funder.name }}</div></td><td>{{ sbadge(o.status) }}</td><td>{{ vbadge(o.verification_status) }}</td></tr>
+    {% else %}<tr><td class="text-muted">Nothing yet. Approve records from an import batch.</td></tr>{% endfor %}</table></div></div>
+  <div class="col-lg-6"><div class="card p-3 h-100"><h2 class="h6">Research coverage gaps <a class="small" href="{{ url_for('research.coverage') }}">matrix</a></h2>
+    <p class="small-muted mb-2">Research is never exhaustive. These cells have not been researched recently or have no verified opportunities.</p>
+    <table class="table table-sm mb-0">{% for g in coverage_gaps %}<tr><td>{{ g.category.name }}</td><td>{{ g.area.name }}</td><td><span class="badge cov-{{ g.state }} text-dark">{{ g.state }}</span></td><td class="small">{{ g.verified }} verified</td></tr>{% endfor %}</table></div></div>
+  <div class="col-lg-6"><div class="card p-3 h-100"><h2 class="h6">Research agent activity</h2>
+    <table class="table table-sm mb-2">{% for l in agent_activity %}<tr><td class="text-nowrap small">{{ l.created_at.strftime('%d %b %H:%M') }}</td><td class="small">{{ l.message }}</td></tr>{% else %}<tr><td class="text-muted small">No activity logged yet.</td></tr>{% endfor %}</table>
+    <div class="small-muted">AI API spend this month: £{{ '%.2f'|format(spend) }} ({{ usage_count }} recorded calls). Phase 1 uses your Claude subscription manually, so this should be £0.</div></div></div>
+</div>
+{% endblock %}

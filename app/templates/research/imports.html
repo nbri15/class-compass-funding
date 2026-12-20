@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf with context %}
+{% block content %}
+<h1 class="h4">Research imports</h1>
+<div class="row g-3">
+<div class="col-lg-5"><div class="card p-3">
+<h2 class="h6">New import</h2>
+<form method="post" action="{{ url_for('research.import_new') }}" enctype="multipart/form-data">{{ csrf() }}
+  <input class="form-control mb-2" name="label" placeholder="Label, e.g. 'Claude — Lancashire sport, 3 Jan'" required>
+  <div class="row g-2 mb-2"><div class="col"><select class="form-select" name="agent_id"><option value="">Agent (optional)</option>{% for a in agents %}<option value="{{ a.id }}">{{ a.name }}</option>{% endfor %}</select></div>
+  <div class="col"><select class="form-select" name="task_id"><option value="">Task awaiting import (optional)</option>{% for t in open_tasks %}<option value="{{ t.id }}">#{{ t.id }} {{ t.title }}</option>{% endfor %}</select></div></div>
+  <label class="form-label small">Paste Claude's reply (JSON is extracted automatically) or CSV</label>
+  <textarea class="form-control font-monospace small mb-2" name="pasted" rows="10" placeholder='```json&#10;{"schema_version": "1.0", ...}&#10;```'></textarea>
+  <div class="mb-2"><select class="form-select form-select-sm w-auto d-inline" name="paste_format"><option value="json">Pasted text is JSON</option><option value="csv">Pasted text is CSV</option></select></div>
+  <label class="form-label small">…or upload a .json, .csv or .pdf file</label>
+  <input class="form-control mb-3" type="file" name="file" accept=".json,.csv,.pdf,application/json,text/csv,application/pdf">
+  <button class="btn btn-primary">Validate &amp; stage for review</button>
+</form>
+<hr><div class="small">Downloads: <a href="{{ url_for('research.schema_json') }}">JSON schema v1.0</a> · <a href="{{ url_for('research.csv_template') }}">CSV template</a>. PDFs are stored for review; to import their findings, use the conversion prompt shown on the PDF batch page.</div>
+</div></div>
+<div class="col-lg-7"><div class="card p-2">
+<form action="{{ url_for('research.compare') }}"><table class="table table-sm mb-2">
+<tr><th></th><th>Batch</th><th>Type</th><th>Agent</th><th>Records</th><th>Status</th></tr>
+{% for b in batches %}<tr><td>{% if b.input_type != 'pdf' %}<input type="checkbox" name="batch" value="{{ b.id }}">{% endif %}</td>
+<td><a href="{{ url_for('research.batch', bid=b.id) }}">{{ b.label }}</a><div class="small-muted">{{ b.created_at|fmt_date }}{% if b.filename %} · {{ b.filename }}{% endif %}</div></td>
+<td>{{ b.input_type }}</td><td class="small">{{ b.agent.name if b.agent else '' }}</td>
+<td class="small">{{ b.records|length }} ({{ b.records|selectattr('status','equalto','pending')|list|length }} pending)</td>
+<td><span class="badge text-bg-{{ {'failed':'danger','completed':'success'}.get(b.status,'info') }}">{{ b.status }}</span></td></tr>
+{% else %}<tr><td colspan="6" class="text-muted">No imports yet.</td></tr>{% endfor %}
+</table><button class="btn btn-sm btn-outline-primary">Compare selected research sessions</button></form>
+</div></div></div>
+{% endblock %}

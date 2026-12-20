@@ -1,0 +1,65 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf, vbadge, pbadge, sbadge with context %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-3 gap-2">
+  <div><h1 class="h4 mb-1">{{ o.name }}</h1><div class="text-muted">{{ o.funder.name }} · {{ o.funder.funder_type|humanise }}{% if o.round_label %} · {{ o.round_label }}{% endif %}</div>
+  <div class="mt-2">{{ sbadge(o.status) }} {{ vbadge(o.verification_status) }} {{ pbadge(o.publication_status) }}
+  {% if o.needs_reverification %}<span class="badge text-bg-danger">needs re-verification</span>{% endif %}</div></div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('opps.edit', oid=o.id) }}">Edit</a>
+    <a class="btn btn-sm btn-success" href="{{ url_for('verify.verify', oid=o.id) }}">Record verification</a>
+    {% for t, lbl in [('published','Publish'),('draft','Unpublish'),('archived','Archive')] if o.publication_status != t %}
+    <form method="post" action="{{ url_for('opps.set_publication', oid=o.id) }}">{{ csrf() }}<input type="hidden" name="target" value="{{ t }}"><button class="btn btn-sm btn-outline-secondary">{{ lbl }}</button></form>
+    {% endfor %}
+  </div>
+</div>
+{% if o.open_conflicts %}
+<div class="card p-3 mb-3 conflict"><h2 class="h6">Conflicting information preserved for review</h2>
+<table class="table table-sm mb-0"><tr><th>Field</th><th>Current record</th><th>Other source</th><th></th></tr>
+{% for c in o.open_conflicts %}<tr><td>{{ c.field_name|humanise }}</td><td>{{ c.current_value }}</td><td>{{ c.other_value }}<div class="small-muted">{{ c.other_source }}</div></td>
+<td><form method="post" action="{{ url_for('opps.resolve_conflict', cid=c.id) }}" class="d-flex gap-1">{{ csrf() }}<input class="form-control form-control-sm" name="note" placeholder="Resolution note (e.g. checked funder page)" required><button class="btn btn-sm btn-outline-dark">Resolve</button></form></td></tr>{% endfor %}
+</table><div class="small-muted mt-2">Resolving does not change values: edit the record to the confirmed official value, then resolve.</div></div>
+{% endif %}
+<div class="row g-3">
+<div class="col-lg-7"><div class="card p-3">
+<dl class="row mb-0 small">
+  <dt class="col-sm-4">Description</dt><dd class="col-sm-8">{{ o.description or '—' }}</dd>
+  <dt class="col-sm-4">Award</dt><dd class="col-sm-8">{{ o|award_range }} · {{ o.award_type|humanise }}{% if o.award_notes %}<div class="text-muted">{{ o.award_notes }}</div>{% endif %}</dd>
+  <dt class="col-sm-4">Opens / closes</dt><dd class="col-sm-8">{{ o.opening_date|fmt_date }} / {{ o.closing_date|fmt_date }}{% if o.is_rolling %} · rolling{% endif %}{% if o.date_notes %}<div class="text-muted">{{ o.date_notes }}</div>{% endif %}</dd>
+  <dt class="col-sm-4">Geography</dt><dd class="col-sm-8">{{ o.geographic_scope|humanise }}{% if o.geographic_notes %}<div class="text-muted">{{ o.geographic_notes }}</div>{% endif %}</dd>
+  <dt class="col-sm-4">Phases</dt><dd class="col-sm-8">{{ o.eligible_phases|listval }}</dd>
+  <dt class="col-sm-4">School types</dt><dd class="col-sm-8">{{ o.eligible_school_types|listval }}</dd>
+  <dt class="col-sm-4">Applicants</dt><dd class="col-sm-8">{{ o.eligible_applicant_types|listval }}</dd>
+  <dt class="col-sm-4">FSM / PP / deprivation</dt><dd class="col-sm-8">FSM min {{ o.fsm_min_percent if o.fsm_min_percent is not none else '—' }}% · PP min {{ o.pp_min_percent if o.pp_min_percent is not none else '—' }}% · deprivation {{ o.deprivation|humanise }}{% if o.deprivation_notes %}<div class="text-muted">{{ o.deprivation_notes }}</div>{% endif %}</dd>
+  <dt class="col-sm-4">Match funding</dt><dd class="col-sm-8">{{ o.match_funding_required }}{% if o.match_funding_notes %} — {{ o.match_funding_notes }}{% endif %}</dd>
+  <dt class="col-sm-4">Eligible spend</dt><dd class="col-sm-8">{{ o.eligible_expenditure or 'unknown' }}</dd>
+  <dt class="col-sm-4">Excluded spend</dt><dd class="col-sm-8">{{ o.excluded_expenditure or 'unknown' }}</dd>
+  <dt class="col-sm-4">AI drafting / third-party writers</dt><dd class="col-sm-8"><strong>{{ o.ai_drafting_policy|humanise }}</strong> / <strong>{{ o.third_party_writing_policy|humanise }}</strong>{% if o.writing_policy_notes %}<div class="text-muted">{{ o.writing_policy_notes }}</div>{% endif %}</dd>
+  <dt class="col-sm-4">Official source</dt><dd class="col-sm-8">{% if o.source_url %}<a href="{{ o.source_url }}" rel="noopener noreferrer" target="_blank">{{ o.source_url }}</a>{% else %}<span class="text-danger">missing</span>{% endif %}</dd>
+  <dt class="col-sm-4">Application link</dt><dd class="col-sm-8">{% if o.application_url %}<a href="{{ o.application_url }}" rel="noopener noreferrer" target="_blank">{{ o.application_url }}</a>{% else %}—{% endif %}</dd>
+  <dt class="col-sm-4">Workload</dt><dd class="col-sm-8">{{ o.workload or 'unknown' }}</dd>
+  <dt class="col-sm-4">Categories</dt><dd class="col-sm-8">{{ o.categories|map(attribute='name')|join(', ') or '—' }}</dd>
+  <dt class="col-sm-4">Last checked</dt><dd class="col-sm-8">{{ o.last_checked_at|fmt_date }}</dd>
+  <dt class="col-sm-4">Discovered by</dt><dd class="col-sm-8">{{ o.discovered_by.name if o.discovered_by else '—' }}{% if o.origin_batch_id %} · <a href="{{ url_for('research.batch', bid=o.origin_batch_id) }}">batch {{ o.origin_batch_id }}</a>{% endif %}</dd>
+</dl></div>
+<div class="card p-3 mt-3"><h2 class="h6">Original supporting evidence</h2>
+<ul class="small mb-0">{% for e in o.evidence or [] %}<li>{% if e.url.startswith('http') %}<a href="{{ e.url }}" rel="noopener noreferrer" target="_blank">{{ e.url }}</a>{% else %}{{ e.url }}{% endif %}{% if e.accessed %} ({{ e.accessed }}){% endif %}{% if e.quote %}<div class="text-muted">“{{ e.quote }}”</div>{% endif %}</li>{% else %}<li class="text-muted">None recorded.</li>{% endfor %}</ul></div>
+</div>
+<div class="col-lg-5">
+<div class="card p-3 mb-3"><h2 class="h6">Geographic rules (used by matching)</h2>
+<ul class="small">{% for g in o.geo_rules %}<li>{{ g.rule }}: {{ g.area.name }} <form class="d-inline" method="post" action="{{ url_for('opps.del_geo', oid=o.id, gid=g.id) }}">{{ csrf() }}<button class="btn btn-link btn-sm p-0 text-danger">remove</button></form></li>{% else %}<li class="text-danger">None — matching will report "further information needed".</li>{% endfor %}</ul>
+<form method="post" action="{{ url_for('opps.add_geo', oid=o.id) }}" class="d-flex gap-1">{{ csrf() }}
+<select class="form-select form-select-sm" name="rule"><option>include</option><option>exclude</option><option>priority</option></select>
+<select class="form-select form-select-sm" name="area_id">{% for a in areas %}<option value="{{ a.id }}">{{ a.name }}</option>{% endfor %}</select><button class="btn btn-sm btn-outline-primary">Add</button></form></div>
+<div class="card p-3 mb-3"><h2 class="h6">Other eligibility criteria</h2>
+<ul class="small">{% for c in o.criteria %}<li>{{ c.description }} {% if c.requires_confirmation %}<span class="badge text-bg-warning">confirm with school</span>{% endif %} <form class="d-inline" method="post" action="{{ url_for('opps.del_criterion', oid=o.id, cid=c.id) }}">{{ csrf() }}<button class="btn btn-link btn-sm p-0 text-danger">remove</button></form></li>{% else %}<li class="text-muted">None</li>{% endfor %}</ul>
+<form method="post" action="{{ url_for('opps.add_criterion', oid=o.id) }}">{{ csrf() }}<input class="form-control form-control-sm mb-1" name="description" placeholder="e.g. At least 3 unrelated trustees">
+<div class="form-check small"><input class="form-check-input" type="checkbox" name="requires_confirmation" checked id="rc"><label class="form-check-label" for="rc">Requires confirmation by school</label></div><button class="btn btn-sm btn-outline-primary">Add</button></form></div>
+<div class="card p-3 mb-3"><h2 class="h6">Verification history</h2>
+<ul class="small mb-0">{% for v in o.verifications %}<li>{{ v.created_at|fmt_date }} — <strong>{{ v.outcome }}</strong>{% if not v.accepted %} (agent proposal, not accepted){% endif %} by {{ v.user.email if v.user else (v.agent.name if v.agent else v.method) }}{% if v.fields_checked %}<div class="text-muted">checked: {{ v.fields_checked|join(', ') }}</div>{% endif %}{% if v.evidence_url %}<div><a href="{{ v.evidence_url }}" rel="noopener noreferrer" target="_blank">evidence</a></div>{% endif %}</li>{% else %}<li class="text-muted">Never verified.</li>{% endfor %}</ul></div>
+<div class="card p-3"><h2 class="h6">Rounds &amp; history</h2>
+<ul class="small">{% for r in rounds %}<li><a href="{{ url_for('opps.detail', oid=r.id) }}">{{ r.round_label or r.name }}</a> ({{ r.status }}, closes {{ r.closing_date|fmt_date }})</li>{% else %}<li class="text-muted">No other rounds recorded.</li>{% endfor %}</ul>
+<form method="post" action="{{ url_for('opps.new_round', oid=o.id) }}" class="d-flex gap-1">{{ csrf() }}<input class="form-control form-control-sm" name="round_label" placeholder="e.g. 2027 round"><button class="btn btn-sm btn-outline-secondary">Start new round</button></form>
+{% if sources %}<div class="small mt-2">Monitored sources: {% for s in sources %}<a href="{{ url_for('research.source_detail', sid=s.id) }}">{{ s.name }}</a> {% endfor %}</div>{% endif %}
+</div>
+</div></div>
+{% endblock %}

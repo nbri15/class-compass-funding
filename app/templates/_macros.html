@@ -1,0 +1,55 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro vbadge(status) -%}
+{% set c = {'verified':'success','unverified':'secondary','pending':'info','disputed':'warning','rejected':'dark'} %}
+<span class="badge text-bg-{{ c.get(status,'secondary') }}">{{ status }}</span>
+{%- endmacro %}
+
+{% macro pbadge(status) -%}
+{% set c = {'published':'primary','draft':'light text-dark border','archived':'dark'} %}
+<span class="badge text-bg-{{ c.get(status,'secondary') }}">{{ status }}</span>
+{%- endmacro %}
+
+{% macro sbadge(status) -%}
+{% set c = {'open':'success','rolling':'success','upcoming':'info','closed':'secondary','discontinued':'dark','unknown':'warning'} %}
+<span class="badge text-bg-{{ c.get(status,'secondary') }}">{{ status }}</span>
+{%- endmacro %}
+
+{% macro mbadge(cls) -%}
+{% set c = {'strong':'success','potential':'primary','upcoming':'info','further_info':'warning','ineligible':'secondary'} %}
+<span class="badge text-bg-{{ c.get(cls,'secondary') }}">{{ vocab.MATCH_LABELS.get(cls, cls) }}</span>
+{%- endmacro %}
+
+{% macro provbadge(basis) -%}
+{% set c = {'public_verified':'success','school_supplied':'primary','inferred':'warning','unverified':'secondary'} %}
+<span class="badge text-bg-{{ c.get(basis,'secondary') }}">{{ vocab.PROVENANCE_LABELS.get(basis, basis) }}</span>
+{%- endmacro %}
+
+{% macro copybox(text, id, rows=18) %}
+<div class="position-relative">
+  <button type="button" class="btn btn-sm btn-primary position-absolute end-0 top-0 m-2 js-copy" data-target="{{ id }}">Copy</button>
+  <textarea id="{{ id }}" class="form-control font-monospace small" rows="{{ rows }}" readonly>{{ text }}</textarea>
+</div>
+{% endmacro %}
+
+{% macro tri_list(name, options, current) %}
+<div class="mb-1">
+  <select class="form-select form-select-sm d-inline w-auto" name="{{ name }}__known">
+    <option value="unknown" {% if current is none %}selected{% endif %}>Unknown</option>
+    <option value="known" {% if current is not none %}selected{% endif %}>Specified (tick below; none ticked = none)</option>
+  </select>
+</div>
+{% for opt in options %}
+<div class="form-check form-check-inline">
+  <input class="form-check-input" type="checkbox" name="{{ name }}" value="{{ opt }}" id="{{ name }}_{{ opt }}" {% if current and opt in current %}checked{% endif %}>
+  <label class="form-check-label small" for="{{ name }}_{{ opt }}">{{ opt|humanise }}</label>
+</div>
+{% endfor %}
+{% endmacro %}
+
+{% macro select(name, options, current, blank=false) %}
+<select class="form-select" name="{{ name }}">
+  {% if blank %}<option value="">—</option>{% endif %}
+  {% for opt in options %}<option value="{{ opt }}" {% if current == opt %}selected{% endif %}>{{ opt|humanise }}</option>{% endfor %}
+</select>
+{% endmacro %}
