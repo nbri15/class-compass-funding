@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf, sbadge with context %}
+{% block content %}
+<div class="mx-auto" style="max-width:760px">
+<div class="d-flex justify-content-between align-items-center mb-2"><h1 class="h5 mb-0">Quick verify</h1><span class="small-muted">{{ left }} to check{% if skipped %}, {{ skipped }} skipped{% endif %}</span></div>
+{% if not o %}<div class="card p-4 text-center"><p class="mb-2">{% if skipped %}That's all of them, apart from the {{ skipped }} you skipped.{% else %}Nothing left to check.{% endif %}</p>
+<div>{% if skipped %}<a class="btn btn-sm btn-primary" href="{{ url_for('verify.quick') }}">Go back to the skipped ones</a> {% endif %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('opps.index') }}">Funding database</a></div></div>
+{% else %}
+<div class="card p-3">
+<h2 class="h4 mb-0">{{ o.name }}</h2><div class="text-muted mb-3">{{ o.funder.name }} {{ sbadge(o.status) }}</div>
+{% if o.source_url %}<a class="btn btn-primary mb-3" href="{{ o.source_url }}" target="_blank" rel="noopener noreferrer">1. Open the funder's page</a>{% else %}<div class="alert alert-danger">No official page recorded. <a href="{{ url_for('opps.edit', oid=o.id) }}">Add it first</a>.</div>{% endif %}
+<p class="fw-semibold mb-1">2. Check these match</p>
+<dl class="row mb-2">
+{% for label, val, note in [
+  ('Closes', o.closing_date|fmt_date if o.closing_date else 'no date recorded', o.date_notes),
+  ('Opens', o.opening_date|fmt_date if o.opening_date else none, none),
+  ('Amount', o|award_range, o.award_notes),
+  ('Type', o.award_type|humanise, none),
+  ('Who can apply', o.eligible_applicant_types|listval, none),
+  ('School phases', ('no limit' if o.eligible_phases == [] else o.eligible_phases|listval), none),
+  ('Area', o.geo_rules|map(attribute='area.name')|join(', ') or 'not set', o.geographic_notes),
+  ('Minimum FSM', (o.fsm_min_percent ~ '%') if o.fsm_min_percent is not none else none, none),
+  ('Minimum Pupil Premium', (o.pp_min_percent ~ '%') if o.pp_min_percent is not none else none, none),
+  ('Deprivation', o.deprivation|humanise, o.deprivation_notes),
+  ('Match funding', o.match_funding_required|humanise, o.match_funding_notes),
+  ('Can pay for', o.eligible_expenditure, none),
+  ('Will not pay for', o.excluded_expenditure, none),
+  ('AI-written bids', o.ai_drafting_policy|humanise, o.writing_policy_notes),
+  ('Bid writers', o.third_party_writing_policy|humanise, none),
+] if val or note %}<dt class="col-sm-4">{{ label }}</dt><dd class="col-sm-8 mb-1">{{ val or '' }}{% if note %}<div class="small-muted">{{ note }}</div>{% endif %}</dd>{% endfor %}
+{% if o.criteria %}<dt class="col-sm-4">Schools must check</dt><dd class="col-sm-8 mb-1"><ul class="mb-0 ps-3">{% for c in o.criteria %}<li>{{ c.description }}</li>{% endfor %}</ul></dd>{% endif %}
+</dl>
+{% if conflicts %}<div class="alert alert-warning small"><strong>Your reports disagreed.</strong> Publishing keeps our value. If the other one is right, tap Edit instead.
+<ul class="mb-0">{% for f, a, b in conflicts %}<li>{{ f|humanise }}: ours is <strong>{{ a }}</strong>, the other says {{ b }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post" action="{{ url_for('verify.quick_save', oid=o.id) }}">{{ csrf() }}<input type="hidden" name="skip" value="{{ skip|join(',') }}">
+{% if o.eligible_phases is none %}<label class="form-label" for="ph">Which school phases does the funder's page allow?</label>
+<select class="form-select mb-3" id="ph" name="phases"><option value="">It doesn't say (leave unknown)</option><option value="any">Any phase</option><option value="primary">Primary only</option></select>{% endif %}
+<div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="checked" value="yes" id="ck"><label class="form-check-label" for="ck">I've opened the funder's page and these details match</label></div>
+<div class="d-flex flex-wrap gap-2"><button class="btn btn-success" name="action" value="publish">3. Confirm and publish</button>
+<a class="btn btn-outline-primary" href="{{ url_for('opps.edit', oid=o.id) }}">Edit</a>
+<button class="btn btn-outline-secondary" name="action" value="closed">It's closed</button>
+<a class="btn btn-link" href="{{ url_for('verify.quick', skip=(skip + [o.id])|join(',')) }}">Skip</a></div></form>
+</div>{% endif %}</div>
+{% endblock %}

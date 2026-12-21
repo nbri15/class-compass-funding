@@ -14,6 +14,8 @@ See `docs/ARCHITECTURE.md` for the architecture, the full schema, the matching r
 - **Five research agents**: each has an editable prompt, a provider (manual, script, Anthropic, OpenAI, Gemini or Ollama), a model, categories, a schedule and a spend limit. They share one task queue.
 - **Research imports**: paste Claude's reply (code fences and chatter are stripped), or upload JSON, CSV or PDF. Errors are shown per field. Records are staged and nothing is published automatically. You approve, merge or reject each record. Merging keeps conflicting values for review. You can compare several research sessions side by side.
 - **Verification queue**: verifying a record requires the official URL plus checks of dates, amounts, eligibility and the writing policy. Every check is kept as history. Proposals from the verification agent never verify a record on their own.
+- **Bulk approve**: tick several imported grants and approve them together. Likely copies in other imports are merged automatically and disagreements are kept.
+- **Quick verify**: one screen per grant, nearest deadline first: open the funder's page, tick to say it matches, publish.
 - **Coverage matrix**: category × area (UK to Lancashire districts), showing when each cell was last researched or verified and where the gaps are. The coverage auditor creates research tasks for gaps without any AI.
 - **Source monitoring**: plain Python. It obeys robots.txt, waits politely between requests to the same site, and hashes normalised page text so unchanged pages are skipped. A change flags the linked grants for re-verification and shows a diff.
 - **School profiles**: every field records its basis (publicly verified, school-supplied, inferred or unverified). GIAS CSV import is included. Barrow URC Primary is the test school, using public school-level data only.
@@ -23,7 +25,7 @@ See `docs/ARCHITECTURE.md` for the architecture, the full schema, the matching r
 - **Plans**: Free, Standard (£149), Pro (£249) and MAT, plus free pilot access. No payments.
 - **Both initial reports**: converted into the standard JSON (`seed_data/`) and staged automatically as two review batches.
 
-**Tests:** 49 automated tests pass (`python -m pytest -q`). They cover the specified matching rules, imports and errors, duplicate detection across the two reports, the publish and verify gates, access control, CSRF, lockout, monitoring, the job queue, retries and spend caps. Every admin page was also loaded under test. I also ran migrations, both seed imports, merging, matching and a production-mode login with gunicorn against a local PostgreSQL 16. It is now deployed on Render with Supabase (PostgreSQL 17).
+**Tests:** 60 automated tests pass (`python -m pytest -q`). They cover the specified matching rules, imports and errors, duplicate detection across the two reports, the publish and verify gates, access control, CSRF, lockout, monitoring, the job queue, retries and spend caps. Every admin page was also loaded under test. I also ran migrations, both seed imports, merging, matching and a production-mode login with gunicorn against a local PostgreSQL 16. It is now deployed on Render with Supabase (PostgreSQL 17).
 
 ## Run it on your Mac
 
@@ -79,4 +81,4 @@ Notes: free Render services sleep when idle, so the first request takes about 30
 
 ## Files
 
-`app/models.py` holds the schema. `app/matching.py` is the rules engine. `app/research/` covers the schema, prompts, importer, deduplication, coverage, providers and runner. `app/monitoring.py` is the source monitor. `app/views/` holds the routes and `app/templates/` the UI. `seed_data/` has both reports as JSON, built by `scripts/build_seed_data.py`. `tests/` holds the 49 tests, and `docs/ARCHITECTURE.md` the design. Deployment uses `render.yaml` and `.github/workflows/`.
+`app/models.py` holds the schema. `app/matching.py` is the rules engine. `app/research/` covers the schema, prompts, importer, deduplication, coverage, providers and runner. `app/monitoring.py` is the source monitor. `app/views/` holds the routes and `app/templates/` the UI. `seed_data/` has both reports as JSON, built by `scripts/build_seed_data.py`. `tests/` holds the 60 tests, and `docs/ARCHITECTURE.md` the design. Deployment uses `render.yaml` and `.github/workflows/`.

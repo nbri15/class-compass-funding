@@ -17,3 +17,7 @@ document.addEventListener('click', function (e) {
   const tbody = document.getElementById(add.dataset.target);
   if (tpl && tbody) { tbody.insertAdjacentHTML('beforeend', tpl.innerHTML.replaceAll('__IDX__', tbody.children.length)); }
 });
+document.addEventListener('change', function (e) {
+  if (!e.target.matches('.js-tick-all')) return;
+  document.querySelectorAll('.js-tick').forEach(function (b) { b.checked = e.target.checked; });
+});

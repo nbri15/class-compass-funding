@@ -1,5 +1,5 @@
 import json
-from datetime import timedelta
+from datetime import date, timedelta
 
 from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, url_for
 from flask_login import current_user
@@ -28,6 +28,84 @@ def queue():
                  .order_by(VerificationRecord.created_at.desc()).all())
     agent = ResearchAgent.query.filter_by(key="verification").first()
     return render_template("verification/queue.html", rows=rows, proposals=proposals, agent=agent, stale=stale)
+
+
+def _quick_queue():
+    """Grants worth checking now: open or upcoming, nearest deadline first. Closed ones are left out."""
+    stale = utcnow() - timedelta(days=current_app.config["VERIFICATION_STALE_DAYS"])
+    O = FundingOpportunity
+    rows = O.query.filter(O.publication_status != "archived", O.verification_status != "rejected",
+                          O.status.notin_(["closed", "discontinued"]),
+                          (O.closing_date.is_(None)) | (O.closing_date >= date.today()),
+                          (O.verification_status != "verified") | (O.needs_reverification.is_(True))
+                          | (O.last_checked_at.is_(None)) | (O.last_checked_at < stale)).all()
+    order = {"open": 0, "rolling": 1, "upcoming": 2}
+    rows.sort(key=lambda o: (o.closing_date or date.max, order.get(o.status, 3), o.name))
+    return rows
+
+
+@bp.route("/quick")
+@admin_required
+def quick():
+    skip = [int(x) for x in request.args.get("skip", "").split(",") if x.isdigit()]
+    rows = _quick_queue()
+    todo = [o for o in rows if o.id not in skip]
+    o = todo[0] if todo else None
+    # The link is on the page itself, so a different address is not worth a warning; show repeats once.
+    conflicts = list(dict.fromkeys((c.field_name, _shown(c.current_value), _shown(c.other_value))
+                                   for c in (o.open_conflicts if o else []) if c.field_name != "source_url"))
+    return render_template("verification/quick.html", o=o, left=len(todo), skipped=len(rows) - len(todo),
+                           skip=skip, conflicts=conflicts)
+
+
+def _shown(v):
+    try:
+        v = json.loads(v)
+    except (TypeError, ValueError):
+        return v
+    return ", ".join(str(x).replace("_", " ") for x in v) if isinstance(v, list) else str(v).replace("_", " ")
+
+
+@bp.post("/quick/<int:oid>")
+@admin_required
+def quick_save(oid):
+    from .opportunities import publish_blockers
+    o = db.session.get(FundingOpportunity, oid) or abort(404)
+    skip = ",".join(x for x in request.form.get("skip", "").split(",") if x.isdigit())
+    action = request.form.get("action")
+    if action not in ("publish", "closed"):
+        abort(400)
+    if action == "publish" and not (o.source_url and o.geo_rules):
+        flash("Add the funder's official page and the area covered before publishing.", "danger")
+        return redirect(url_for("opps.detail", oid=oid))
+    if action == "publish" and request.form.get("checked") != "yes":
+        flash("Open the funder's page and tick the box to say you have checked it.", "danger")
+        return redirect(url_for("verify.quick", skip=skip))
+    phases = {"any": [], "primary": ["primary"]}.get(request.form.get("phases"))
+    if o.eligible_phases is None and phases is not None:
+        o.eligible_phases = phases
+    for c in o.open_conflicts:
+        c.status, c.resolution_note = "resolved", "Kept the current value after checking the funder's page"
+    outcome = "confirmed" if action == "publish" else "expired"
+    db.session.add(VerificationRecord(
+        opportunity=o, user_id=current_user.id, method="manual_check", outcome=outcome, accepted=True,
+        fields_checked=CORE_FIELDS if action == "publish" else ["status_and_dates"], evidence_url=o.source_url,
+        notes="Quick verify"))
+    o.last_checked_at, o.verification_status, o.needs_reverification = utcnow(), "verified", False
+    if action == "closed":
+        o.status, o.publication_status = "closed", "draft"
+        flash(f"{o.name} marked closed.", "info")
+    else:
+        problems = publish_blockers(o)
+        if problems:
+            db.session.rollback()
+            flash("Cannot publish: " + "; ".join(problems), "danger")
+            return redirect(url_for("opps.detail", oid=oid))
+        o.publication_status = "published"
+        flash(f"{o.name} verified and published.", "success")
+    audit("opportunity.quick_verified", o, {"outcome": outcome, "published": o.publication_status == "published"})
+    db.session.commit()
+    return redirect(url_for("verify.quick", skip=skip))
 
 
 @bp.route("/<int:oid>", methods=["GET", "POST"])

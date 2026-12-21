@@ -229,6 +229,31 @@ def batch_pdf(bid):
                     headers={"Content-Disposition": f"attachment; filename=batch-{b.id}.pdf"})
 
 
+@bp.post("/imports/<int:bid>/bulk")
+@admin_required
+def batch_bulk(bid):
+    b = db.session.get(ImportBatch, bid) or abort(404)
+    ids = {int(x) for x in request.form.getlist("record") if x.isdigit()}
+    chosen = sorted((r for r in b.records if r.id in ids and r.status == "pending"), key=lambda r: r.row_number or 0)
+    if not chosen:
+        flash("Tick at least one grant first.", "warning")
+        return redirect(url_for("research.batch", bid=bid))
+    if request.form.get("action") == "reject":
+        for r in chosen:
+            importer.reject(r, "Rejected in bulk")
+        importer.refresh_batch_status(b)
+        db.session.commit()
+        flash(f"{len(chosen)} rejected.", "info")
+        return redirect(url_for("research.batch", bid=bid))
+    res = importer.bulk_approve(chosen, current_user)
+    db.session.commit()
+    flash(f"{len(res['created'])} new grant(s) added, {res['merged']} matching copies merged, "
+          f"{res['conflicts']} disagreement(s) kept for you to check. Nothing has been published.", "success")
+    if res["skipped"]:
+        flash("Left for you to review one by one: " + ", ".join(r.title for r in res["skipped"]), "warning")
+    return redirect(url_for("verify.quick"))
+
+
 @bp.route("/records/<int:rid>", methods=["GET", "POST"])
 @admin_required
 def record(rid):

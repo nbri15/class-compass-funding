@@ -275,7 +275,9 @@ def _money(v):
 def resolve_areas(names):
     found, unmatched = [], []
     for n in names or []:
-        a = GeographicArea.query.filter(db.func.lower(GeographicArea.name) == n.strip().lower()).first()
+        refs = db.session.info.get("refs")
+        a = refs["areas"].get(n.strip().lower()) if refs else GeographicArea.query.filter(
+            db.func.lower(GeographicArea.name) == n.strip().lower()).first()
         (found if a else unmatched).append(a or n)
     return found, unmatched
 
@@ -285,7 +287,8 @@ SCOPE_DEFAULT_AREA = {"uk": "United Kingdom", "gb": "Great Britain", "england": 
 
 def get_or_create_funder(name, funder_type=None):
     best, best_score = None, 0
-    for f in Funder.query.all():
+    refs = db.session.info.get("refs")
+    for f in (refs["funders"] if refs else Funder.query.all()):
         s = dedupe._ratio(name, f.name)
         if s > best_score:
             best, best_score = f, s
@@ -294,6 +297,8 @@ def get_or_create_funder(name, funder_type=None):
     f = Funder(name=name, funder_type=funder_type or "unknown")
     db.session.add(f)
     db.session.flush()
+    if refs:
+        refs["funders"].append(f)
     return f
 
 
@@ -366,7 +371,8 @@ def apply_payload(o, p, only_unknown=False):
 
     # categories accumulate
     for slug in p.get("categories") or []:
-        c = FundingCategory.query.filter_by(slug=slug).first()
+        refs = db.session.info.get("refs")
+        c = refs["categories"].get(slug) if refs else FundingCategory.query.filter_by(slug=slug).first()
         if c and c not in o.categories:
             o.categories.append(c)
 
@@ -473,7 +479,12 @@ def merge_into(rec, opp, user=None):
                                      current_value=json.dumps(cur, default=str),
                                      current_source="Current record",
                                      other_value=json.dumps(other, default=str), other_source=src))
-    apply_payload(opp, p, only_unknown=True)
+    # Older research never fills gaps in a newer check: "not published" today beats last round's date.
+    origin = db.session.get(ImportBatch, opp.origin_batch_id) if opp.origin_batch_id else None
+    older = bool(origin and origin.research_date and rec.batch.research_date
+                 and rec.batch.research_date < origin.research_date)
+    if not older:
+        apply_payload(opp, p, only_unknown=True)
     if conflicts or opp.verification_status == "verified":
         opp.needs_reverification = True
     if conflicts and opp.verification_status == "verified":
@@ -482,6 +493,75 @@ def merge_into(rec, opp, user=None):
     rec.resulting_opportunity = opp
     audit("import.merged", opp, {"record": rec.id, "conflicts": [c[0] for c in conflicts]})
     return conflicts
+
+
+def _likely_opportunity(rec, opps):
+    c = next((c for c in dedupe.find_candidates(rec.payload, opps) if c["level"] == "likely"), None)
+    return next((o for o in opps if o.id == c["id"]), None) if c else None
+
+
+def bulk_approve(records, user=None):
+    """bulk approval with reference data loaded once (see _bulk_approve)."""
+    db.session.info["refs"] = {
+        "categories": {c.slug: c for c in FundingCategory.query.all()},
+        "areas": {a.name.lower(): a for a in GeographicArea.query.all()},
+        "funders": Funder.query.all(),
+        "batches": ImportBatch.query.all(),  # held so later lookups come from memory
+    }
+    try:
+        with db.session.no_autoflush:
+            return _bulk_approve(records, user)
+    finally:
+        db.session.info.pop("refs", None)
+
+
+def _bulk_approve(records, user=None):
+    """Approve several staged records at once.
+
+    A record that is a likely copy of an existing opportunity is merged into it. Pending likely copies in
+    OTHER imports are then merged too. Differences are kept as conflicts; nothing is verified or published.
+    Records with errors, or that look like a second entry within the same import, are left for manual review.
+    """
+    opps = FundingOpportunity.query.all()
+    sources = {o.id: {o.origin_batch_id} for o in opps}
+    result = {"created": [], "merged": 0, "conflicts": 0, "skipped": []}
+    touched = {}
+
+    def merge(rec, opp):
+        result["conflicts"] += len(merge_into(rec, opp, user))
+        result["merged"] += 1
+        sources[opp.id].add(rec.batch_id)
+        touched[opp.id] = opp
+
+    for rec in records:
+        if rec.status != "pending":
+            continue
+        if rec.validation_errors:
+            result["skipped"].append(rec)
+            continue
+        match = _likely_opportunity(rec, opps)
+        if match is None:
+            o = approve_as_new(rec, user)
+            opps.append(o)
+            sources[o.id] = {rec.batch_id}
+            touched[o.id] = o
+            result["created"].append(o)
+        elif rec.batch_id in sources[match.id]:
+            result["skipped"].append(rec)
+        else:
+            merge(rec, match)
+
+    chosen = {r.id for r in records}
+    for rec in ImportedRecord.query.filter_by(status="pending").order_by(ImportedRecord.id).all():
+        if rec.id in chosen or rec.validation_errors:
+            continue
+        match = _likely_opportunity(rec, list(touched.values()))
+        if match is not None and rec.batch_id not in sources[match.id]:
+            merge(rec, match)
+    db.session.flush()
+    for b in ImportBatch.query.filter_by(status="in_review").all():
+        refresh_batch_status(b)
+    return result
 
 
 def reject(rec, note=None):

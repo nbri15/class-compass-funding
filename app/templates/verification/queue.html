@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% from "_macros.html" import csrf, vbadge, sbadge with context %}
 {% block content %}
-<h1 class="h4">Verification queue</h1>
+<div class="d-flex justify-content-between align-items-start"><h1 class="h4">Verification queue</h1><a class="btn btn-success btn-sm" href="{{ url_for('verify.quick') }}">Quick verify, one at a time</a></div>
 <p class="small-muted">Unverified, disputed, flagged or stale (not checked since {{ stale|fmt_date }}) records. Nothing reaches schools until it is verified against the funder's own page and published.
 {% if agent %}<a href="{{ url_for('research.agent_prompt', aid=agent.id) }}">Generate a verification prompt</a> for the next 10.{% endif %}</p>
 {% if proposals %}<div class="card p-3 mb-3"><h2 class="h6">Verification agent proposals (not yet accepted)</h2>
