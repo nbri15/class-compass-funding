@@ -83,6 +83,12 @@ def process(batch):
             reasons.append("area not recognised")
         if reasons:
             held.append((o.name, "; ".join(reasons)))
+            if o.publication_status == "published":  # a doubtful or closed grant comes off the site
+                o.publication_status, o.last_checked_at = "draft", utcnow()
+                if o.status not in ("closed", "discontinued"):
+                    o.verification_status, o.needs_reverification = "disputed", True
+                audit("opportunity.ai_withdrawn", o, {"batch": batch.id, "reasons": reasons},
+                      actor="agent:verification")
             continue
         for c in o.open_conflicts:
             c.status, c.resolution_note = "resolved", "Replaced by a newer AI check of the funder's page"

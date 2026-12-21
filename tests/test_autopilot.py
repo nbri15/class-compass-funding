@@ -80,3 +80,14 @@ def test_checked_files_import_once_on_deploy(app):
     pub = FundingOpportunity.query.filter_by(publication_status="published").all()
     assert not [o.name for o in pub if evaluate(s, o).classification() == "ineligible"]
     json.loads((ROOT / "checked" / "checked-grants-21-dec.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("change", [{"status": "closed"}, {"researcher_confidence": "low"}])
+def test_live_grant_is_taken_down_when_a_recheck_finds_it_closed_or_doubtful(app, change):
+    autopilot.maybe_process(stage(good()))
+    db.session.commit()
+    o = FundingOpportunity.query.one()
+    assert o.publication_status == "published"
+    autopilot.maybe_process(stage(good(**change), day="2026-12-28"))
+    db.session.commit()
+    assert o.publication_status == "draft"
