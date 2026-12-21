@@ -13,12 +13,28 @@ from ..models import (CoverageRecord, FundingCategory, FundingOpportunity, Geogr
 from ..security import audit
 
 
-def _descendant_ids(area):
-    ids, stack = set(), [area]
+# Research starts locally and works outwards, so gaps are listed in this order.
+FOCUS_ORDER = ["Lancashire", "Ribble Valley", "England", "North West", "United Kingdom"]
+
+
+def _focus(area):
+    return FOCUS_ORDER.index(area.name) if area.name in FOCUS_ORDER else len(FOCUS_ORDER)
+
+
+def _child_map():
+    """parent_id -> child ids, loaded in one query (the database may be a long network hop away)."""
+    out = {}
+    for aid, pid in db.session.query(GeographicArea.id, GeographicArea.parent_id):
+        out.setdefault(pid, []).append(aid)
+    return out
+
+
+def _descendant_ids(area_id, children):
+    ids, stack = set(), [area_id]
     while stack:
         a = stack.pop()
-        ids.add(a.id)
-        stack.extend(a.children)
+        ids.add(a)
+        stack.extend(children.get(a, []))
     return ids
 
 
@@ -36,9 +52,10 @@ def build_matrix(now=None):
     last_ver = dict(db.session.query(VerificationRecord.opportunity_id, db.func.max(VerificationRecord.created_at))
                     .filter(VerificationRecord.accepted.is_(True)).group_by(VerificationRecord.opportunity_id).all())
 
+    children = _child_map()
     rows = []
     for a in areas:
-        desc = _descendant_ids(a)
+        desc = _descendant_ids(a.id, children)
         cells = []
         for c in cats:
             in_cell = [o for o in opps if c in o.categories and opp_areas.get(o.id, set()) & desc]
@@ -64,7 +81,7 @@ def gaps(now=None):
     _, rows = build_matrix(now)
     out = [cell for r in rows for cell in r["cells"] if cell["state"] != "recent" or cell["verified"] == 0]
     order = {"never": 0, "stale": 1, "recent": 2}
-    out.sort(key=lambda c: (order[c["state"]], c["verified"], c["area"].id))
+    out.sort(key=lambda c: (order[c["state"]], c["verified"], _focus(c["area"]), c["area"].id))
     return out
 
 

@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% from "_macros.html" import csrf, provbadge, mbadge, vbadge with context %}
 {% block content %}
 <div class="d-flex justify-content-between flex-wrap gap-2"><div><h1 class="h4 mb-0">{{ s.name }}</h1><div class="text-muted small">URN {{ s.urn or '—' }} · {{ s.area.name if s.area else 'area not resolved' }} · plan {{ s.effective_plan() }}{% if s.pilot_access_until %} (pilot until {{ s.pilot_access_until|fmt_date }}){% endif %}</div></div>
-<div class="d-flex gap-2"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('schools.edit', sid=s.id) }}">Edit profile</a>
+<div class="d-flex gap-2 align-items-start"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('schools.edit', sid=s.id) }}">Edit profile</a>
 <form method="post" action="{{ url_for('schools.run_match', sid=s.id) }}">{{ csrf() }}<button class="btn btn-sm btn-primary">Run matching</button></form>
 <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('portal.dashboard', sid=s.id) }}">School's view</a></div></div>
 <div class="row g-3 mt-1">

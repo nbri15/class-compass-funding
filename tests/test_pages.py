@@ -69,3 +69,49 @@ def test_application_flow(school_client, app):
     assert r.status_code == 302
     page = school_client.get(r.headers["Location"]).get_data(as_text=True)
     assert "must write it" in page and "Drafting helper prompt" not in page
+
+
+def _import_both(c):
+    for label, fn in (("A", "report_a_funding_report.json"), ("B", "report_b_funding_audit.json")):
+        c.post("/admin/research/imports/new",
+               data={"label": label, "pasted": (SEED / fn).read_text(encoding="utf-8")})
+
+
+def _rec(batch_label, name):
+    b = ImportBatch.query.filter_by(label=batch_label).first()
+    return next(r for r in b.records if r.payload["grant_name"] == name)
+
+
+def test_second_copy_can_be_merged_through_the_page_after_first_is_approved(admin_client, app):
+    _import_both(admin_client)
+    a, b = _rec("A", "Ford Britain Trust grants"), _rec("B", "Ford Britain Trust grants")
+    # both directions are flagged, including the report that was imported first
+    assert "likely match" in admin_client.get(f"/admin/research/records/{a.id}").get_data(as_text=True)
+    admin_client.post(f"/admin/research/records/{a.id}/approve")
+    page = admin_client.get(f"/admin/research/records/{b.id}").get_data(as_text=True)
+    oid = FundingOpportunity.query.one().id
+    assert f"Merge into #{oid}" in page
+    admin_client.post(f"/admin/research/records/{b.id}/merge", data={"opportunity_id": oid})
+    assert FundingOpportunity.query.count() == 1
+    assert {"max_award", "status"} <= {c.field_name for c in FundingOpportunity.query.one().conflicts}
+
+
+def test_every_record_page_renders_and_one_generic_word_is_not_a_duplicate(admin_client, app):
+    _import_both(admin_client)
+    for r in ImportedRecord.query.all():
+        assert admin_client.get(f"/admin/research/records/{r.id}").status_code == 200
+    r = _rec("A", "Free Trees for Schools and Communities")
+    assert "LoveReading4Kids" not in admin_client.get(f"/admin/research/records/{r.id}").get_data(as_text=True)
+
+
+def test_coverage_matrix_does_not_query_per_area(app):
+    from sqlalchemy import event
+    from app.extensions import db
+    from app.research.coverage import build_matrix
+    for i in range(6):
+        make_opp(f"Grant {i}", areas=("Lancashire",))
+    db.session.commit()
+    seen = []
+    event.listen(db.engine, "before_cursor_execute", lambda *a: seen.append(a[2]))
+    build_matrix()
+    assert len(seen) <= 14, len(seen)

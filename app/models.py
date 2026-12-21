@@ -175,13 +175,16 @@ class FundingOpportunity(TimestampMixin, db.Model):
     discovered_by_agent_id = db.Column(db.Integer, db.ForeignKey("research_agent.id"))
     origin_batch_id = db.Column(db.Integer, db.ForeignKey("import_batch.id"))
 
-    funder = db.relationship("Funder", back_populates="opportunities")
-    categories = db.relationship("FundingCategory", secondary=opportunity_categories)
-    geo_rules = db.relationship("OpportunityGeography", cascade="all, delete-orphan", back_populates="opportunity")
-    criteria = db.relationship("EligibilityCriterion", cascade="all, delete-orphan", back_populates="opportunity")
+    funder = db.relationship("Funder", back_populates="opportunities", lazy="joined")
+    categories = db.relationship("FundingCategory", secondary=opportunity_categories, lazy="selectin")
+    geo_rules = db.relationship("OpportunityGeography", cascade="all, delete-orphan", back_populates="opportunity",
+                                lazy="selectin")
+    criteria = db.relationship("EligibilityCriterion", cascade="all, delete-orphan", back_populates="opportunity",
+                               lazy="selectin")
     verifications = db.relationship("VerificationRecord", cascade="all, delete-orphan", back_populates="opportunity",
                                     order_by="VerificationRecord.created_at.desc()")
-    conflicts = db.relationship("FieldConflict", cascade="all, delete-orphan", back_populates="opportunity")
+    conflicts = db.relationship("FieldConflict", cascade="all, delete-orphan", back_populates="opportunity",
+                                lazy="selectin")
     discovered_by = db.relationship("ResearchAgent")
 
     @property
@@ -199,7 +202,7 @@ class OpportunityGeography(db.Model):
     area_id = db.Column(db.Integer, db.ForeignKey("geographic_area.id"), nullable=False)
     rule = db.Column(db.String(10), nullable=False, default="include")  # include | exclude | priority
     opportunity = db.relationship("FundingOpportunity", back_populates="geo_rules")
-    area = db.relationship("GeographicArea")
+    area = db.relationship("GeographicArea", lazy="joined")
 
 
 class EligibilityCriterion(db.Model):

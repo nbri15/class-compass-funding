@@ -490,13 +490,25 @@ def reject(rec, note=None):
     audit("import.rejected", rec, {"note": note})
 
 
+def duplicate_pool():
+    """Everything a pending record can duplicate, as it stands now.
+
+    Approved and merged records are represented by the opportunity they became, so a later copy can be
+    merged into it. Rejected records are ignored.
+    """
+    return FundingOpportunity.query.all(), ImportedRecord.query.filter_by(status="pending").all()
+
+
+def current_candidates(rec, pool=None):
+    opps, staged = pool or duplicate_pool()
+    return dedupe.find_candidates(rec.payload, opps, [r for r in staged if r.id != rec.id])
+
+
 def update_record_payload(rec, new_payload):
     """Admin edited the staged JSON; re-validate and re-check duplicates."""
     rec.payload = new_payload
     rec.validation_errors = validate_opportunity(new_payload)
-    rec.duplicate_candidates = dedupe.find_candidates(
-        new_payload, FundingOpportunity.query.all(),
-        ImportedRecord.query.filter(ImportedRecord.id != rec.id).all())
+    rec.duplicate_candidates = current_candidates(rec)
     audit("import.record_edited", rec)
 
 

@@ -29,7 +29,8 @@ def _ratio(a, b):
     seq = SequenceMatcher(None, a, b).ratio()
     ta, tb = set(a.split()), set(b.split())
     jacc = len(ta & tb) / max(1, len(ta | tb))
-    contain = 1.0 if (ta <= tb or tb <= ta) else 0.0
+    # One shared generic word ("schools") is not evidence of a duplicate.
+    contain = 1.0 if min(len(ta), len(tb)) >= 2 and (ta <= tb or tb <= ta) else 0.0
     return max(seq, jacc, 0.9 * contain)
 
 

@@ -23,7 +23,7 @@ See `docs/ARCHITECTURE.md` for the architecture, the full schema, the matching r
 - **Plans**: Free, Standard (£149), Pro (£249) and MAT, plus free pilot access. No payments.
 - **Both initial reports**: converted into the standard JSON (`seed_data/`) and staged automatically as two review batches.
 
-**Tests:** 45 automated tests pass (`python -m pytest -q`). They cover the specified matching rules, imports and errors, duplicate detection across the two reports, the publish and verify gates, access control, CSRF, lockout, monitoring, the job queue, retries and spend caps. Every admin page was also loaded under test. I also ran migrations, both seed imports, merging, matching and a production-mode login with gunicorn against a local PostgreSQL 16. Supabase and Render themselves have not been tested.
+**Tests:** 48 automated tests pass (`python -m pytest -q`). They cover the specified matching rules, imports and errors, duplicate detection across the two reports, the publish and verify gates, access control, CSRF, lockout, monitoring, the job queue, retries and spend caps. Every admin page was also loaded under test. I also ran migrations, both seed imports, merging, matching and a production-mode login with gunicorn against a local PostgreSQL 16. It is now deployed on Render with Supabase (PostgreSQL 17).
 
 ## Run it on your Mac
 
@@ -68,7 +68,7 @@ Notes: free Render services sleep when idle, so the first request takes about 30
 
 ## Known limitations
 
-- I haven't looked at the interface in a real browser. Pages were tested by automated requests, so some layout polish may be needed.
+- The main admin pages have been checked in Chrome on a desktop. Phone layouts have not been checked page by page.
 - The Anthropic/OpenAI/Gemini/Ollama provider calls follow the documented request formats but were **not** run against live APIs. They stay off until a key is set **and** both the global and per-agent spend limits are above £0.
 - The source monitor was tested with simulated pages, not live funder sites. Candidate sources from the reports are seeded unapproved, so check each site's terms before approving it.
 - Every seeded opportunity is unverified. Both reports call themselves "verified", but that is recorded only as a claim. Several URLs come from the reports and may be imperfect.
@@ -79,4 +79,4 @@ Notes: free Render services sleep when idle, so the first request takes about 30
 
 ## Files
 
-`app/models.py` holds the schema. `app/matching.py` is the rules engine. `app/research/` covers the schema, prompts, importer, deduplication, coverage, providers and runner. `app/monitoring.py` is the source monitor. `app/views/` holds the routes and `app/templates/` the UI. `seed_data/` has both reports as JSON, built by `scripts/build_seed_data.py`. `tests/` holds the 45 tests, and `docs/ARCHITECTURE.md` the design. Deployment uses `render.yaml` and `.github/workflows/`.
+`app/models.py` holds the schema. `app/matching.py` is the rules engine. `app/research/` covers the schema, prompts, importer, deduplication, coverage, providers and runner. `app/monitoring.py` is the source monitor. `app/views/` holds the routes and `app/templates/` the UI. `seed_data/` has both reports as JSON, built by `scripts/build_seed_data.py`. `tests/` holds the 48 tests, and `docs/ARCHITECTURE.md` the design. Deployment uses `render.yaml` and `.github/workflows/`.

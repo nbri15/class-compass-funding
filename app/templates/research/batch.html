@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% from "_macros.html" import copybox with context %}
 {% block content %}
 <h1 class="h4">{{ b.label }}</h1>
-<div class="small-muted mb-3">{{ b.input_type }}{% if b.filename %} · {{ b.filename }}{% endif %} · research date {{ b.research_date|fmt_date }} · {{ b.status }}{% if b.agent %} · {{ b.agent.name }}{% endif %}</div>
+<div class="small-muted mb-3">{{ b.input_type }}{% if b.filename %} · {{ b.filename }}{% endif %} · research date {{ b.research_date|fmt_date }} · {{ b.status|humanise }}{% if b.agent %} · {{ b.agent.name }}{% endif %}</div>
 {% if b.errors %}<div class="card p-3 mb-3 border-start border-4 border-{{ 'danger' if b.status=='failed' else 'warning' }}"><h2 class="h6">Batch messages</h2><ul class="small mb-0">{% for e in b.errors %}<li><code>{{ e.field }}</code>: {{ e.message }}</li>{% endfor %}</ul></div>{% endif %}
 {% if b.input_type == 'pdf' %}
 <div class="row g-3"><div class="col-lg-6"><div class="card p-3"><h2 class="h6">Extracted text (untrusted — shown as plain text)</h2><div class="untrusted">{{ b.raw_content }}</div><a class="small" href="{{ url_for('research.batch_pdf', bid=b.id) }}">Download original PDF</a></div></div>
@@ -11,9 +11,9 @@
 <div class="card p-2"><table class="table table-sm mb-0">
 <tr><th>Row</th><th>Opportunity</th><th>Validation</th><th>Possible duplicates</th><th>Review</th></tr>
 {% for r in records %}<tr>
-<td>{{ r.row_number }}</td><td><a href="{{ url_for('research.record', rid=r.id) }}">{{ r.title }}</a><div class="small-muted">{{ r.payload.status }} · {{ (r.payload.award or {}).max or '?' }} · {{ (r.payload.dates or {}).closing or 'no closing date' }}</div></td>
+<td>{{ r.row_number }}</td><td><a href="{{ url_for('research.record', rid=r.id) }}">{{ r.title }}</a><div class="small-muted">{{ r.payload.status }} · {{ ((r.payload.award or {}).max|money) if (r.payload.award or {}).max is number else 'amount unknown' }} · {{ ('closes ' ~ ((r.payload.dates or {}).closing|fmt_date)) if (r.payload.dates or {}).closing else 'no closing date' }}</div></td>
 <td>{% if r.validation_errors %}<span class="badge text-bg-danger">{{ r.validation_errors|length }} error(s)</span>{% else %}<span class="badge text-bg-success">valid</span>{% endif %}</td>
-<td class="small">{% for c in r.duplicate_candidates or [] %}<div><span class="badge text-bg-{{ 'warning' if c.level=='likely' else 'light' }}">{{ c.level }} {{ (c.score*100)|round|int }}%</span> {{ 'DB' if c.kind=='opportunity' else 'batch ' ~ c.batch_id }}: {{ c.name }}</div>{% endfor %}</td>
+<td class="small">{% for c in cands.get(r.id, []) %}<div><span class="badge text-bg-{{ 'warning' if c.level=='likely' else 'light' }}">{{ c.level }} {{ (c.score*100)|round|int }}%</span> {{ 'funding database' if c.kind=='opportunity' else 'import ' ~ c.batch_id }}: {{ c.name }}</div>{% endfor %}</td>
 <td><span class="badge text-bg-{{ {'pending':'info','approved':'success','merged':'primary','rejected':'secondary'}[r.status] }}">{{ r.status }}</span></td>
 </tr>{% endfor %}</table></div>
 {% endif %}

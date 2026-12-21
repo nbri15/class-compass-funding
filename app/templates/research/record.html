@@ -5,16 +5,39 @@
 {% if r.validation_errors %}<div class="alert alert-danger"><strong>Field-level errors</strong><ul class="mb-0 small">{% for e in r.validation_errors %}<li><code>{{ e.field }}</code>: {{ e.message }}</li>{% endfor %}</ul>Edit the JSON below to fix them, then save.</div>{% endif %}
 <div class="row g-3">
 <div class="col-lg-6"><div class="card p-3">
-<h2 class="h6">Imported data (edit before approving)</h2>
-<form method="post">{{ csrf() }}<textarea class="form-control font-monospace small" name="payload" rows="30" {% if r.status != 'pending' %}readonly{% endif %}>{{ r.payload|tojson_pretty }}</textarea>
-{% if r.status == 'pending' %}<button class="btn btn-sm btn-outline-primary mt-2">Save &amp; re-validate</button>{% endif %}</form>
+<h2 class="h6">What the report says</h2>
+{% set p = r.payload %}{% set aw = p.award or {} %}{% set dt = p.dates or {} %}{% set ge = p.geography or {} %}{% set dep = p.fsm_pp_deprivation or {} %}{% set wr = p.writing_restrictions or {} %}
+<dl class="row small mb-2">
+{% for label, val, note in [
+  ('Description', p.description, none),
+  ('Status', p.status|humanise, p.researcher_status_claim),
+  ('Award', ({'min_award': aw.min, 'max_award': aw.max}|award_range) if aw.min is number or aw.max is number else 'unknown', aw.notes),
+  ('Award type', aw.type|humanise, none),
+  ('Opens', dt.opening|fmt_date if dt.opening else 'unknown', none),
+  ('Closes', dt.closing|fmt_date if dt.closing else 'unknown', dt.notes),
+  ('Area', (ge.areas or [])|join(', ') or (ge.scope|humanise), ge.notes),
+  ('Who can apply', p.eligible_applicant_types|listval, none),
+  ('School phases', p.eligible_phases|listval, none),
+  ('Deprivation', dep.deprivation|humanise, dep.notes),
+  ('Can pay for', p.eligible_expenditure, none),
+  ('Will not pay for', p.excluded_expenditure, none),
+  ('AI-written bids', wr.ai_drafting|humanise, wr.notes),
+  ('Bid writers', wr.third_party_writers|humanise, none),
+  ('Notes', p.notes, p.conflicts_noted),
+] if val or note %}<dt class="col-sm-4">{{ label }}</dt><dd class="col-sm-8 mb-1">{{ val or '' }}{% if note %}<div class="text-muted">{{ note }}</div>{% endif %}</dd>{% endfor %}
+{% if p.other_criteria %}<dt class="col-sm-4">Also check</dt><dd class="col-sm-8 mb-1"><ul class="mb-0 ps-3">{% for c in p.other_criteria if c is mapping %}<li>{{ c.description }}</li>{% endfor %}</ul></dd>{% endif %}
+<dt class="col-sm-4">Official page</dt><dd class="col-sm-8 mb-1 text-break">{% if p.official_source_url and p.official_source_url.startswith(('http://', 'https://')) %}<a href="{{ p.official_source_url }}" target="_blank" rel="noopener noreferrer">{{ p.official_source_url }}</a>{% else %}not given{% endif %}</dd>
+</dl>
+<details {% if r.validation_errors %}open{% endif %}><summary class="small">Edit the raw data (advanced)</summary>
+<form method="post" class="mt-2">{{ csrf() }}<textarea class="form-control font-monospace small" name="payload" rows="30" {% if r.status != 'pending' %}readonly{% endif %}>{{ r.payload|tojson_pretty }}</textarea>
+{% if r.status == 'pending' %}<button class="btn btn-sm btn-outline-primary mt-2">Save &amp; re-validate</button>{% endif %}</form></details>
 </div></div>
 <div class="col-lg-6">
 {% if r.status == 'pending' %}
 <div class="card p-3 mb-3"><h2 class="h6">Decision</h2>
 <p class="small">Approving creates a <strong>draft, unverified</strong> record. It is not shown to schools until verified and published.</p>
-<form method="post" action="{{ url_for('research.record_action', rid=r.id, action='approve') }}" class="d-inline">{{ csrf() }}<button class="btn btn-success btn-sm" {% if r.validation_errors %}disabled{% endif %}>Approve as new opportunity</button></form>
-<form method="post" action="{{ url_for('research.record_action', rid=r.id, action='reject') }}" class="d-inline-flex gap-1 ms-2">{{ csrf() }}<input class="form-control form-control-sm" name="note" placeholder="Reason"><button class="btn btn-outline-danger btn-sm">Reject</button></form>
+<form method="post" action="{{ url_for('research.record_action', rid=r.id, action='approve') }}" class="mb-2">{{ csrf() }}<button class="btn btn-success btn-sm" {% if r.validation_errors %}disabled{% endif %}>Approve as new opportunity</button></form>
+<form method="post" action="{{ url_for('research.record_action', rid=r.id, action='reject') }}" class="d-flex gap-1">{{ csrf() }}<input class="form-control form-control-sm" name="note" placeholder="Reason"><button class="btn btn-outline-danger btn-sm">Reject</button></form>
 </div>{% endif %}
 <div class="card p-3"><h2 class="h6">Duplicate check</h2>
 {% for c, obj, diffs in cands %}
@@ -22,7 +45,7 @@
 {% if c.kind == 'opportunity' %}<a href="{{ url_for('opps.detail', oid=obj.id) }}">#{{ obj.id }} {{ obj.name }}</a> — {{ obj.funder.name }} {{ vbadge(obj.verification_status) }}
 {% if diffs %}<table class="table table-sm small mt-2 mb-1"><tr><th>Field</th><th>Database</th><th>This import</th></tr>{% for f,a,b in diffs %}<tr class="conflict"><td>{{ f|humanise }}</td><td>{{ a }}</td><td>{{ b }}</td></tr>{% endfor %}</table><div class="small-muted">Merging keeps the database value and records each difference as a conflict to resolve.</div>{% else %}<div class="small-muted">No conflicting known values.</div>{% endif %}
 {% if r.status == 'pending' %}<form method="post" action="{{ url_for('research.record_action', rid=r.id, action='merge') }}" class="mt-1">{{ csrf() }}<input type="hidden" name="opportunity_id" value="{{ obj.id }}"><button class="btn btn-sm btn-primary" {% if r.validation_errors %}disabled{% endif %}>Merge into #{{ obj.id }}</button></form>{% endif %}
-{% else %}<a href="{{ url_for('research.record', rid=obj.id) }}">staged record in batch {{ obj.batch_id }}</a>: {{ obj.title }} ({{ obj.status }}){% if obj.resulting_opportunity_id %} → opportunity #{{ obj.resulting_opportunity_id }}{% endif %}{% endif %}</div></div>
+{% else %}<a href="{{ url_for('research.record', rid=obj.id) }}">the copy in {{ obj.batch.label }}</a>: {{ obj.title }} <div class="small-muted">Approve one copy first. The other will then offer a Merge button.</div>{% endif %}</div></div>
 {% else %}<p class="small text-muted mb-0">No likely duplicates found.</p>{% endfor %}
 <p class="small-muted mb-0">Tip: approve the first copy of a grant, then merge later copies into it so conflicting details are preserved.</p>
 </div></div></div>

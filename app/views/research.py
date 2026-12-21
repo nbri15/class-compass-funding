@@ -212,7 +212,9 @@ def import_new():
 @admin_required
 def batch(bid):
     b = db.session.get(ImportBatch, bid) or abort(404)
-    return render_template("research/batch.html", b=b,
+    pool = importer.duplicate_pool()
+    cands = {r.id: importer.current_candidates(r, pool) for r in b.records if r.status == "pending"}
+    return render_template("research/batch.html", b=b, cands=cands,
                            records=sorted(b.records, key=lambda r: (r.status != "pending", r.row_number or 0)),
                            conversion_prompt=pdf_conversion_prompt() if b.input_type == "pdf" else None)
 
@@ -244,7 +246,7 @@ def record(rid):
         flash("Record updated and re-validated.", "success")
         return redirect(url_for("research.record", rid=rid))
     cands = []
-    for c in r.duplicate_candidates or []:
+    for c in (importer.current_candidates(r) if r.status == "pending" else []):
         if c["kind"] == "opportunity":
             o = db.session.get(FundingOpportunity, c["id"])
             if o:

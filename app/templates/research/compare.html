@@ -11,7 +11,7 @@
 <div class="fw-semibold">{{ g.records[0].title }}</div>
 <div class="small-muted mb-1">Found by: {% for r in g.records %}<a href="{{ url_for('research.record', rid=r.id) }}">batch {{ r.batch_id }} (“{{ r.payload.grant_name }}”, {{ r.status }})</a>{% if not loop.last %}; {% endif %}{% endfor %}{% if g.found_by|length == 1 %} — <strong>only one session found this</strong>{% endif %}</div>
 {% if g.records|length > 1 %}<table class="table table-sm small mb-0"><tr><th>Field</th>{% for b in batches %}<th>Batch {{ b.id }}</th>{% endfor %}</tr>
-{% for row in g.rows if row['values'].values()|reject('none')|list %}<tr class="{{ 'conflict' if row.conflict else '' }}"><td>{{ row.field|humanise }}</td>{% for b in batches %}<td>{{ row['values'].get(b.id, '—') if row['values'].get(b.id) is not none else '—' }}</td>{% endfor %}</tr>{% endfor %}</table>{% endif %}
+{% for row in g.rows if row['values'].values()|reject('none')|list %}<tr class="{{ 'conflict' if row.conflict else '' }}"><td>{{ row.field|humanise }}</td>{% for b in batches %}<td>{% set v = row['values'].get(b.id) %}{% if v is none %}—{% elif v is string or v is number %}{{ v }}{% else %}{{ v|listval }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</table>{% endif %}
 </div>{% endfor %}
 {% endif %}
 {% endblock %}

@@ -24,7 +24,7 @@
 <td><a href="{{ url_for('research.batch', bid=b.id) }}">{{ b.label }}</a><div class="small-muted">{{ b.created_at|fmt_date }}{% if b.filename %} · {{ b.filename }}{% endif %}</div></td>
 <td>{{ b.input_type }}</td><td class="small">{{ b.agent.name if b.agent else '' }}</td>
 <td class="small">{{ b.records|length }} ({{ b.records|selectattr('status','equalto','pending')|list|length }} pending)</td>
-<td><span class="badge text-bg-{{ {'failed':'danger','completed':'success'}.get(b.status,'info') }}">{{ b.status }}</span></td></tr>
+<td><span class="badge text-bg-{{ {'failed':'danger','completed':'success'}.get(b.status,'info') }}">{{ b.status|humanise }}</span></td></tr>
 {% else %}<tr><td colspan="6" class="text-muted">No imports yet.</td></tr>{% endfor %}
 </table><button class="btn btn-sm btn-outline-primary">Compare selected research sessions</button></form>
 </div></div></div>
