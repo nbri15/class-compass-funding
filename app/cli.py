@@ -40,6 +40,32 @@ def register_cli(app):
             dup = sum(1 for r in batch.records if r.duplicate_candidates)
             click.echo(f"{fn}: {len(batch.records)} records staged ({bad} with errors, {dup} with duplicate "
                        f"candidates). Batch errors: {len(batch.errors or [])}")
+        _import_checked()
+
+    def _import_checked():
+        """Import AI-checked grant files from checked/ once each, publishing those that pass the rules."""
+        from .models import ImportBatch
+        from .research import autopilot
+        from .research.coverage import record_batch_coverage
+        from .research.importer import parse_json_input, stage_document
+        for path in sorted((Path(__file__).resolve().parent.parent / "checked").glob("*.json")):
+            if ImportBatch.query.filter_by(filename=path.name).first():
+                continue
+            text = path.read_text(encoding="utf-8")
+            doc, errs = parse_json_input(text)
+            batch = stage_document(doc, label=f"AI check {path.stem}", input_type="json", raw_content=text,
+                                   filename=path.name, pre_errors=errs)
+            if batch.status != "failed":
+                record_batch_coverage(batch)
+                res = autopilot.maybe_process(batch)
+                if res is not None:
+                    click.echo(f"{path.name}: {len(res[0])} published, {len(res[1])} held")
+            db.session.commit()
+
+    @app.cli.command("import-checked")
+    def import_checked():
+        """Import new files from checked/."""
+        _import_checked()
 
     @app.cli.command("create-admin")
     @click.option("--email", prompt=True)

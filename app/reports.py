@@ -34,7 +34,7 @@ def build_report(school, include_unverified=False, report_type="full", today=Non
             "reasons": r["reasons"], "missing": r["missing"], "blockers": r["blockers"],
             "workload": o.workload, "source_url": o.source_url, "application_url": o.application_url,
             "last_checked": o.last_checked_at.date().isoformat() if o.last_checked_at else None,
-            "verified": o.verification_status == "verified",
+            "verified": o.verification_status == "verified", "checked_by": o.checked_by,
             "ai_drafting_policy": o.ai_drafting_policy, "third_party_writing_policy": o.third_party_writing_policy,
         })
     items.sort(key=lambda i: (ORDER.index(i["classification"]), i["closing_date"] or "9999"))

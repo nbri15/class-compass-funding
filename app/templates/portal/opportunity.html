@@ -7,7 +7,7 @@
 <div class="row text-center mb-3"><div class="col"><div class="small-muted">Potential value</div><div class="fw-semibold">{{ o|award_range }}</div><div class="small">{{ o.award_type|humanise }}</div></div>
 <div class="col"><div class="small-muted">Deadline</div><div class="fw-semibold">{{ o.closing_date|fmt_date if o.closing_date else 'Not published' }}</div><div class="small">{{ o.date_notes or '' }}</div></div>
 <div class="col"><div class="small-muted">Workload</div><div class="fw-semibold">{{ o.workload or 'unknown' }}</div></div>
-<div class="col"><div class="small-muted">Last verified</div><div class="fw-semibold">{{ o.last_checked_at|fmt_date }}</div></div></div>
+<div class="col"><div class="small-muted">Checked by {{ o.checked_by or "us" }}</div><div class="fw-semibold">{{ o.last_checked_at|fmt_date }}</div></div></div>
 <p>{{ o.description or '' }}</p>
 {% if r %}<h2 class="h6">{{ mbadge(r.classification) }} Why this matches</h2><ul class="small">{% for x in r.reasons %}<li>{{ x }}</li>{% endfor %}</ul>
 {% if r.missing %}<h2 class="h6">Information still needed</h2><ul class="small">{% for x in r.missing %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}

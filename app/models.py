@@ -182,7 +182,7 @@ class FundingOpportunity(TimestampMixin, db.Model):
     criteria = db.relationship("EligibilityCriterion", cascade="all, delete-orphan", back_populates="opportunity",
                                lazy="selectin")
     verifications = db.relationship("VerificationRecord", cascade="all, delete-orphan", back_populates="opportunity",
-                                    order_by="VerificationRecord.created_at.desc()")
+                                    order_by="VerificationRecord.created_at.desc()", lazy="selectin")
     conflicts = db.relationship("FieldConflict", cascade="all, delete-orphan", back_populates="opportunity",
                                 lazy="selectin")
     discovered_by = db.relationship("ResearchAgent")
@@ -190,6 +190,12 @@ class FundingOpportunity(TimestampMixin, db.Model):
     @property
     def open_conflicts(self):
         return [c for c in self.conflicts if c.status == "open"]
+
+    @property
+    def checked_by(self):
+        """Who last confirmed this grant: 'AI', 'a person' or None."""
+        v = next((v for v in self.verifications if v.accepted and v.outcome == "confirmed"), None)
+        return None if v is None else ("a person" if v.user_id else "AI")
 
     def is_expired(self, today: date | None = None):
         today = today or date.today()

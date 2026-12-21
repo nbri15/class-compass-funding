@@ -2,6 +2,9 @@
 {% block content %}
 <h1 class="h4">Settings</h1>
 <form method="post">{{ csrf() }}
+<div class="card p-3 mb-3"><h2 class="h6">Hands-off publishing</h2>
+<div class="form-check"><input class="form-check-input" type="checkbox" name="ai_auto_publish" id="aap" {% if ai_auto_publish %}checked{% endif %}><label class="form-check-label" for="aap">Publish grants automatically when an AI check confirms them on the funder's own page</label></div>
+<p class="small-muted mb-0">Anything the AI is unsure about waits in Quick verify. Schools see these grants labelled "checked by AI". Untick to approve everything yourself.</p></div>
 <div class="row g-3">
 <div class="col-lg-6"><div class="card p-3">
   <h2 class="h6">AI spending</h2>

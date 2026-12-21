@@ -8,7 +8,7 @@
 <p class="small">Combined maximum cash value of strong matches: <strong>{{ d.strong_cash_ceiling|money }}</strong>. {{ d.disclaimer }}</p>
 {% for it in d['items'] if it.classification != 'ineligible' %}
 <div class="card p-3 mb-2"><div class="d-flex justify-content-between"><div><strong>{{ it.name }}</strong> — {{ it.funder }}{% if not it.verified %} <span class="badge text-bg-warning">unverified</span>{% endif %}</div><div>{{ mbadge(it.classification) }}</div></div>
-<div class="small">Value: {{ it|award_range }} ({{ it.award_type|humanise }}) · Deadline: {{ it.closing_date|fmt_date if it.closing_date else (it.date_notes or 'not published') }} · Workload: {{ it.workload or 'unknown' }} · Last verified: {{ it.last_checked|fmt_date }}</div>
+<div class="small">Value: {{ it|award_range }} ({{ it.award_type|humanise }}) · Deadline: {{ it.closing_date|fmt_date if it.closing_date else (it.date_notes or 'not published') }} · Workload: {{ it.workload or 'unknown' }} · Checked{% if it.checked_by %} by {{ it.checked_by }}{% endif %}: {{ it.last_checked|fmt_date }}</div>
 {% if it.reasons %}<div class="small mt-1"><strong>Why:</strong> {{ it.reasons|join(' ') }}</div>{% endif %}
 {% if it.missing %}<div class="small"><strong>Information needed:</strong> {{ it.missing|join(' ') }}</div>{% endif %}
 {% if it.third_party_writing_policy == 'prohibited' or it.ai_drafting_policy in ['prohibited','applicant_must_write'] %}<div class="small text-danger">The school must write this application itself (funder rule).</div>{% endif %}

@@ -4,7 +4,7 @@
     <a class="fw-semibold" href="{{ url_for('portal.opportunity', sid=s.id, oid=i.o.id) }}">{{ i.o.name }}</a>
     <div class="small-muted">{{ i.o.funder.name }}</div></div>
     <div class="text-end">{% if i.r %}{{ mbadge(i.r.classification) }}{% endif %}<div class="fw-semibold">{{ i.o|award_range }}</div><div class="small-muted">{{ i.o.award_type|humanise }}</div></div></div>
-  <div class="small mt-1">Deadline: <strong>{{ i.o.closing_date|fmt_date if i.o.closing_date else (i.o.date_notes or 'not published') }}</strong> · Workload: {{ i.o.workload or 'unknown' }} · Last verified {{ i.o.last_checked_at|fmt_date }}</div>
+  <div class="small mt-1">Deadline: <strong>{{ i.o.closing_date|fmt_date if i.o.closing_date else (i.o.date_notes or 'not published') }}</strong> · Workload: {{ i.o.workload or 'unknown' }} · Checked by {{ i.o.checked_by or "us" }} on {{ i.o.last_checked_at|fmt_date }}</div>
   {% if i.r and i.r.reasons %}<div class="small mt-1 text-success-emphasis">{{ i.r.reasons[:2]|join(' ') }}</div>{% endif %}
   {% if i.r and i.r.missing %}<div class="small text-warning-emphasis">Missing: {{ i.r.missing|join(' ') }}</div>{% endif %}
   <div class="mt-2"><form class="d-inline" method="post" action="{{ url_for('portal.toggle_save', sid=s.id, oid=i.o.id) }}">{{ csrf() }}<button class="btn btn-sm btn-outline-secondary">{{ 'Unsave' if i.saved else 'Save' }}</button></form>

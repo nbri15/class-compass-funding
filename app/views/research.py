@@ -10,7 +10,7 @@ from ..models import (FundingCategory, FundingOpportunity, GeographicArea, Impor
                       ProviderUsage, ResearchAgent, ResearchLog, ResearchSource, ResearchTask, SourceSnapshot)
 from ..monitoring import check_source, diff_latest
 from ..research import coverage as cov
-from ..research import importer
+from ..research import autopilot, importer
 from ..research.prompts import pdf_conversion_prompt, prompt_for_agent
 from ..research.providers import month_spend
 from ..research.runner import run_task
@@ -198,11 +198,16 @@ def import_new():
                                     user=current_user, pre_errors=errs, task=task)
     if batch.status != "failed":
         cov.record_batch_coverage(batch)
+        auto = autopilot.maybe_process(batch)
         if task:
             task.status, task.result_batch_id = "completed", batch.id
     db.session.commit()
     if batch.status == "failed":
         flash("Import failed validation — see the errors below. Nothing was imported.", "danger")
+    elif auto is not None:
+        flash(f"{len(auto[0])} grant(s) checked by AI and published.", "success")
+        if auto[1]:
+            flash("Waiting for you: " + "; ".join(f"{n} ({why})" for n, why in auto[1]), "warning")
     else:
         flash(f"{len(batch.records)} record(s) staged for review. Nothing has been published.", "success")
     return redirect(url_for("research.batch", bid=batch.id))

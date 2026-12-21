@@ -92,6 +92,7 @@ def settings():
         except ValueError:
             limit = 0
         Setting.set("global_monthly_spend_limit_gbp", max(0, limit))
+        Setting.set("ai_auto_publish", "1" if request.form.get("ai_auto_publish") else "0")
         for p in Plan.query.all():
             v = request.form.get(f"price_{p.code}")
             p.annual_price_gbp = float(v) if v else None
@@ -100,7 +101,8 @@ def settings():
         flash("Settings saved.", "success")
         return redirect(url_for("admin.settings"))
     return render_template("settings/index.html", global_limit=Setting.get("global_monthly_spend_limit_gbp", "0"),
-                           plans=Plan.query.all(), spend=month_spend())
+                           plans=Plan.query.all(), spend=month_spend(),
+                           ai_auto_publish=Setting.get("ai_auto_publish", "1") == "1")
 
 
 @bp.route("/audit")

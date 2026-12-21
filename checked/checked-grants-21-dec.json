@@ -1,0 +1,1337 @@
+{
+ "schema_version": "1.0",
+ "agent": "verification",
+ "research_date": "2026-12-21",
+ "research_scope": {
+  "categories": [],
+  "areas": [
+   "Lancashire",
+   "England",
+   "United Kingdom"
+  ],
+  "notes": "Checked on funders' own pages, 21 December 2026"
+ },
+ "opportunities": [
+  {
+   "grant_name": "Alice's WonderDance Foundation",
+   "funder_name": "Community Foundation for Lancashire",
+   "funder_type": "community_foundation",
+   "description": "Inclusive, affordable dance programmes, with qualified teachers or coaches.",
+   "award": {
+    "min": null,
+    "max": 2000,
+    "currency": "GBP",
+    "type": "cash",
+    "notes": "Individuals apply separately for up to £250"
+   },
+   "dates": {
+    "opening": "2026-11-17",
+    "closing": "2027-01-06",
+    "is_rolling": false,
+    "notes": null
+   },
+   "status": "open",
+   "geography": {
+    "scope": "county",
+    "areas": [
+     "Lancashire",
+     "Blackburn with Darwen",
+     "Blackpool"
+    ],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": "Lancashire, all local authority areas"
+   },
+   "eligible_phases": null,
+   "eligible_school_types": null,
+   "eligible_applicant_types": [
+    "school",
+    "community_group"
+   ],
+   "fsm_pp_deprivation": {
+    "fsm_min_percent": null,
+    "pp_min_percent": null,
+    "deprivation": "unknown",
+    "notes": null
+   },
+   "match_funding": {
+    "required": "unknown",
+    "notes": "Not stated"
+   },
+   "eligible_expenditure": "Dance teachers or coaches, equipment and materials, dancewear subsidies, children's transport to classes, summer holiday dance events",
+   "excluded_expenditure": "Costs before a grant offer, commercial ventures, political or exclusively religious activity, debts, reclaimable VAT",
+   "writing_restrictions": {
+    "ai_drafting": "unknown",
+    "third_party_writers": "unknown",
+    "notes": "Nothing stated on the funder's page"
+   },
+   "other_criteria": [
+    {
+     "description": "At least 3 unrelated trustees, directors or committee members: ask the Foundation whether a maintained school's governing body counts (0330 440 4900)",
+     "requires_confirmation": true
+    },
+    {
+     "description": "Documents needed: signed constitution or rules, trustee list, latest accounts, recent bank statement, signed safeguarding policy",
+     "requires_confirmation": true
+    }
+   ],
+   "categories": [
+    "dance",
+    "arts",
+    "wellbeing"
+   ],
+   "workload": "moderate",
+   "official_source_url": "https://www.lancsfoundation.org.uk/grants/alices-wonderdance-foundation",
+   "application_url": "https://www.lancsfoundation.org.uk/grants/alices-wonderdance-foundation",
+   "evidence": [
+    {
+     "url": "https://www.lancsfoundation.org.uk/grants/alices-wonderdance-foundation",
+     "quote": "less than 3 unrelated Trustees/Directors/Management Committee members",
+     "accessed": "2026-12-21"
+    }
+   ],
+   "researcher_confidence": "high",
+   "notes": "School phases are not stated on the page"
+  },
+  {
+   "grant_name": "Free Trees for Schools and Communities",
+   "funder_name": "Woodland Trust",
+   "funder_type": "national_charity",
+   "description": "Free packs of tree saplings for schools and community groups. Current applications are for March 2027 delivery.",
+   "award": {
+    "min": null,
+    "max": null,
+    "currency": "GBP",
+    "type": "in_kind",
+    "notes": "Packs of 15, 30, 105 or 420 saplings, up to 420 in total. Tree protection not included"
+   },
+   "dates": {
+    "opening": null,
+    "closing": null,
+    "is_rolling": false,
+    "notes": "Expected to close in January 2027; no exact date published"
+   },
+   "status": "open",
+   "geography": {
+    "scope": "gb",
+    "areas": [
+     "Great Britain"
+    ],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": "England, Scotland and Wales; Northern Ireland is separate"
+   },
+   "eligible_phases": [
+    "nursery",
+    "primary",
+    "middle",
+    "secondary",
+    "all_through",
+    "special",
+    "pru",
+    "post_16"
+   ],
+   "eligible_school_types": null,
+   "eligible_applicant_types": [
+    "school",
+    "community_group",
+    "local_authority"
+   ],
+   "fsm_pp_deprivation": {
+    "fsm_min_percent": null,
+    "pp_min_percent": null,
+    "deprivation": "none",
+    "notes": null
+   },
+   "match_funding": {
+    "required": "unknown",
+    "notes": null
+   },
+   "eligible_expenditure": "Tree saplings",
+   "excluded_expenditure": "Tree protection; customised packs",
+   "writing_restrictions": {
+    "ai_drafting": "unknown",
+    "third_party_writers": "unknown",
+    "notes": "Nothing stated on the funder's page"
+   },
+   "other_criteria": [
+    {
+     "description": "Permission from the legal landowner before applying",
+     "requires_confirmation": true
+    },
+    {
+     "description": "Space for the chosen pack, and a six-digit grid reference",
+     "requires_confirmation": true
+    }
+   ],
+   "categories": [
+    "environment",
+    "outdoor_learning",
+    "grounds"
+   ],
+   "workload": "low",
+   "official_source_url": "https://www.woodlandtrust.org.uk/plant-trees/schools-and-communities/",
+   "application_url": "https://www.woodlandtrust.org.uk/plant-trees/schools-and-communities/",
+   "evidence": [
+    {
+     "url": "https://www.woodlandtrust.org.uk/plant-trees/schools-and-communities/",
+     "quote": "Any educational establishment",
+     "accessed": "2026-12-21"
+    }
+   ],
+   "researcher_confidence": "high",
+   "notes": "Funder's FAQ: schools may plant on school grounds, so public access is not required for schools"
+  },
+  {
+   "grant_name": "Ford Britain Trust grants",
+   "funder_name": "Ford Britain Trust",
+   "funder_type": "trust_foundation",
+   "programme_round": "Large grants, Nov-Dec 2026 window",
+   "description": "Grants for education, environment, children and young people, disability and local community projects.",
+   "award": {
+    "min": null,
+    "max": 4000,
+    "currency": "GBP",
+    "type": "cash",
+    "notes": "Large grants up to £4,000. Small grants up to £500 have separate windows (1 Mar-30 Apr, 1 Sep-31 Oct)"
+   },
+   "dates": {
+    "opening": "2026-11-01",
+    "closing": "2026-12-31",
+    "is_rolling": false,
+    "notes": "Page gives yearly windows without a year. Reviewed by the Board in March. Next large window 1 May-30 June"
+   },
+   "status": "open",
+   "geography": {
+    "scope": "uk",
+    "areas": [
+     "United Kingdom"
+    ],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": "Extra consideration for Essex/East London, Bridgend, Southampton, Daventry, Manchester and Liverpool"
+   },
+   "eligible_phases": null,
+   "eligible_school_types": [
+    "community",
+    "voluntary_controlled",
+    "voluntary_aided",
+    "foundation",
+    "academy",
+    "free_school",
+    "special"
+   ],
+   "eligible_applicant_types": [
+    "school",
+    "pta",
+    "charity",
+    "community_group"
+   ],
+   "fsm_pp_deprivation": {
+    "fsm_min_percent": null,
+    "pp_min_percent": null,
+    "deprivation": "unknown",
+    "notes": null
+   },
+   "match_funding": {
+    "required": "unknown",
+    "notes": "Only stated for vehicles: two-thirds must already be raised"
+   },
+   "eligible_expenditure": null,
+   "excluded_expenditure": "Running costs, training, major construction, sponsorship, research, overseas or travel, religious or political projects, second-hand vehicles",
+   "writing_restrictions": {
+    "ai_drafting": "unknown",
+    "third_party_writers": "unknown",
+    "notes": "Nothing stated on the funder's page"
+   },
+   "other_criteria": [
+    {
+     "description": "Not in a Ford priority area: a weaker fit, not an exclusion",
+     "requires_confirmation": true
+    },
+    {
+     "description": "No large Ford grant in the last 3 calendar years, or small grant in the last 12 months",
+     "requires_confirmation": true
+    }
+   ],
+   "categories": [
+    "equipment",
+    "community"
+   ],
+   "workload": "moderate",
+   "official_source_url": "https://www.ford.co.uk/experience-ford/news/ford-britain-trust",
+   "application_url": "https://www.ford.co.uk/experience-ford/news/ford-britain-trust/application-form",
+   "evidence": [
+    {
+     "url": "https://www.ford.co.uk/experience-ford/news/ford-britain-trust",
+     "quote": "For a limited time, the Trust will also accept applications by email.",
+     "accessed": "2026-12-21"
+    }
+   ],
+   "researcher_confidence": "medium",
+   "conflicts_noted": "Older Ford PDFs and several listing sites still show £250/£3,000 and different windows",
+   "notes": "School phases are not stated on the page"
+  },
+  {
+   "grant_name": "Tesco Fruit & Veg grants",
+   "funder_name": "Tesco",
+   "funder_type": "business",
+   "description": "Healthy food projects for children, run with Groundwork.",
+   "status": "open",
+   "award": {
+    "min": 500,
+    "max": 1500,
+    "currency": "GBP",
+    "type": "cash",
+    "notes": "£500, £1,000 or £1,500, decided by a customer vote in Tesco stores"
+   },
+   "dates": {
+    "opening": null,
+    "closing": null,
+    "is_rolling": null,
+    "notes": "No closing date published; new projects go to the vote every four months"
+   },
+   "geography": {
+    "scope": "uk",
+    "areas": [
+     "United Kingdom"
+    ],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": null
+   },
+   "eligible_phases": null,
+   "eligible_school_types": null,
+   "eligible_applicant_types": [
+    "school",
+    "pta",
+    "charity",
+    "community_group"
+   ],
+   "fsm_pp_deprivation": {
+    "fsm_min_percent": null,
+    "pp_min_percent": null,
+    "deprivation": "unknown",
+    "notes": null
+   },
+   "match_funding": {
+    "required": "unknown",
+    "notes": null
+   },
+   "eligible_expenditure": "Projects improving children's access to fruit and veg",
+   "excluded_expenditure": null,
+   "writing_restrictions": {
+    "ai_drafting": "unknown",
+    "third_party_writers": "unknown",
+    "notes": "Nothing stated on the funder's page"
+   },
+   "other_criteria": [
+    {
+     "description": "Only shortlisted projects go to the customer vote",
+     "requires_confirmation": true
+    }
+   ],
+   "categories": [
+    "food",
+    "wellbeing"
+   ],
+   "workload": "low",
+   "official_source_url": "https://www.tescoplc.com/sustainability/communities/fruit-and-veg-grants",
+   "application_url": null,
+   "evidence": [
+    {
+     "url": "https://www.tescoplc.com/sustainability/communities/fruit-and-veg-grants",
+     "quote": "schools, registered charities and not-for-profit organisations supporting children",
+     "accessed": "2026-12-21"
+    }
+   ],
+   "researcher_confidence": "high",
+   "notes": null
+  },
+  {
+   "grant_name": "Outdoor Essentials Grant",
+   "funder_name": "Ernest Cook Trust",
+   "funder_type": "trust_foundation",
+   "description": null,
+   "status": "upcoming",
+   "award": {
+    "min": 500,
+    "max": 1000,
+    "currency": "GBP",
+    "type": "cash",
+    "notes": "£500 for primary and special schools; £1,000 for secondary"
+   },
+   "dates": {
+    "opening": null,
+    "closing": null,
+    "is_rolling": null,
+    "notes": "Next round anticipated January 2027; no exact dates yet"
+   },
+   "geography": {
+    "scope": "uk",
+    "areas": [
+     "United Kingdom"
+    ],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": null
+   },
+   "eligible_phases": [
+    "primary",
+    "special",
+    "secondary"
+   ],
+   "eligible_school_types": null,
+   "eligible_applicant_types": [
+    "school"
+   ],
+   "fsm_pp_deprivation": {
+    "fsm_min_percent": null,
+    "pp_min_percent": null,
+    "deprivation": "unknown",
+    "notes": null
+   },
+   "match_funding": {
+    "required": "unknown",
+    "notes": null
+   },
+   "eligible_expenditure": "Grounds improvements, transport to outdoor sites, waterproof clothing, teacher training",
+   "excluded_expenditure": null,
+   "writing_restrictions": {
+    "ai_drafting": "unknown",
+    "third_party_writers": "unknown",
+    "notes": "Nothing stated on the funder's page"
+   },
+   "other_criteria": [
+    {
+     "description": "Read the information PDF on the funder's page for full eligibility",
+     "requires_confirmation": true
+    }
+   ],
+   "categories": [
+    "outdoor_learning",
+    "equipment",
+    "trips"
+   ],
+   "workload": "low",
+   "official_source_url": "https://www.ernestcooktrust.org.uk/grants",
+   "application_url": null,
+   "evidence": [
+    {
+     "url": "https://www.ernestcooktrust.org.uk/grants",
+     "quote": "The next round is anticipated in January 2027",
+     "accessed": "2026-12-21"
+    }
+   ],
+   "researcher_confidence": "high",
+   "notes": null
+  },
+  {
+   "grant_name": "Local School Nature Grants",
+   "funder_name": "Learning through Landscapes",
+   "funder_type": "national_charity",
+   "description": null,
+   "status": "upcoming",
+   "award": {
+    "min": 500,
+    "max": 500,
+    "currency": "GBP",
+    "type": "mixed",
+    "notes": "£500 of catalogue equipment, up to half a day of staff training and a £150 kit. No cash"
+   },
+   "dates": {
+    "opening": "2027-01-11",
+    "closing": "2027-04-02",
+    "is_rolling": false,
+    "notes": "Decisions on 16 April 2027"
+   },
+   "geography": {
+    "scope": "region",
+    "areas": [
+     "England",
+     "Scotland",
+     "Wales"
+    ],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": null
+   },
+   "eligible_phases": [
+    "nursery",
+    "primary",
+    "middle",
+    "secondary",
+    "all_through",
+    "special"
+   ],
+   "eligible_school_types": null,
+   "eligible_applicant_types": [
+    "school"
+   ],
+   "fsm_pp_deprivation": {
+    "fsm_min_percent": null,
+    "pp_min_percent": null,
+    "deprivation": "unknown",
+    "notes": null
+   },
+   "match_funding": {
+    "required": "unknown",
+    "notes": null
+   },
+   "eligible_expenditure": null,
+   "excluded_expenditure": null,
+   "writing_restrictions": {
+    "ai_drafting": "unknown",
+    "third_party_writers": "unknown",
+    "notes": "Nothing stated on the funder's page"
+   },
+   "other_criteria": [
+    {
+     "description": "School has not had this grant before",
+     "requires_confirmation": true
+    },
+    {
+     "description": "Staff must take part in the training",
+     "requires_confirmation": true
+    }
+   ],
+   "categories": [
+    "outdoor_learning",
+    "environment",
+    "cpd"
+   ],
+   "workload": "low",
+   "official_source_url": "https://ltl.org.uk/grants/",
+   "application_url": "https://naturegrants.ltl.org.uk/",
+   "evidence": [
+    {
+     "url": "https://ltl.org.uk/grants/",
+     "quote": "If you have previously been awarded a Local School Nature Grant, you cannot apply again.",
+     "accessed": "2026-12-21"
+    }
+   ],
+   "researcher_confidence": "high",
+   "notes": null
+  },
+  {
+   "grant_name": "Holiday Grants",
+   "funder_name": "Henry Smith Foundation",
+   "funder_type": "trust_foundation",
+   "description": null,
+   "status": "open",
+   "award": {
+    "min": 500,
+    "max": 3150,
+    "currency": "GBP",
+    "type": "cash",
+    "notes": null
+   },
+   "dates": {
+    "opening": "2026-12-01",
+    "closing": "2027-03-18",
+    "is_rolling": false,
+    "notes": "For trips 12 Jan to 30 Apr 2027. Often closes early when funds run out. Later windows open 19 March and 20 August"
+   },
+   "geography": {
+    "scope": "uk",
+    "areas": [
+     "United Kingdom"
+    ],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": "Also Isle of Man and Channel Islands"
+   },
+   "eligible_phases": [
+    "nursery",
+    "primary",
+    "middle",
+    "all_through",
+    "special"
+   ],
+   "eligible_school_types": null,
+   "eligible_applicant_types": [
+    "school",
+    "charity",
+    "community_group"
+   ],
+   "fsm_pp_deprivation": {
+    "fsm_min_percent": null,
+    "pp_min_percent": null,
+    "deprivation": "priority",
+    "notes": "Priority to the 20% most deprived areas; others must make a very clear case. More flexible for groups of disabled children"
+   },
+   "match_funding": {
+    "required": "unknown",
+    "notes": null
+   },
+   "eligible_expenditure": "Recreational day trips, or residentials of up to 7 days, for children aged 13 or under",
+   "excluded_expenditure": "Educational, curriculum or religious trips, expensive theme parks, sporting events, trips abroad",
+   "writing_restrictions": {
+    "ai_drafting": "applicant_must_write",
+    "third_party_writers": "unknown",
+    "notes": "AI may support but not replace the applicant's own voice"
+   },
+   "other_criteria": [
+    {
+     "description": "Apply at least 6 weeks before the trip",
+     "requires_confirmation": true
+    },
+    {
+     "description": "Trip must be for fun, not curriculum",
+     "requires_confirmation": true
+    },
+    {
+     "description": "Trip risk assessment and safeguarding policy needed",
+     "requires_confirmation": true
+    }
+   ],
+   "categories": [
+    "trips",
+    "disadvantaged",
+    "send"
+   ],
+   "workload": "moderate",
+   "official_source_url": "https://henrysmith.foundation/grants/holiday-grants/",
+   "application_url": null,
+   "evidence": [
+    {
+     "url": "https://henrysmith.foundation/grants/holiday-grants/",
+     "quote": "Recreational only",
+     "accessed": "2026-12-21"
+    }
+   ],
+   "researcher_confidence": "high",
+   "notes": null
+  },
+  {
+   "grant_name": "BlueSpark Foundation grants",
+   "funder_name": "BlueSpark Foundation",
+   "funder_type": "trust_foundation",
+   "description": null,
+   "status": "open",
+   "award": {
+    "min": null,
+    "max": 5000,
+    "currency": "GBP",
+    "type": "cash",
+    "notes": null
+   },
+   "dates": {
+    "opening": null,
+    "closing": null,
+    "is_rolling": null,
+    "notes": "Next review February 2027, paid around 1 April 2027. No closing date published; the form asks for at least 3 months' notice"
+   },
+   "geography": {
+    "scope": "england",
+    "areas": [
+     "England"
+    ],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": null
+   },
+   "eligible_phases": null,
+   "eligible_school_types": null,
+   "eligible_applicant_types": [
+    "school",
+    "charity",
+    "community_group"
+   ],
+   "fsm_pp_deprivation": {
+    "fsm_min_percent": null,
+    "pp_min_percent": null,
+    "deprivation": "unknown",
+    "notes": null
+   },
+   "match_funding": {
+    "required": "unknown",
+    "notes": null
+   },
+   "eligible_expenditure": "Educational, cultural, sporting and other small projects that would not happen without the grant",
+   "excluded_expenditure": "Under-5s and over-22s, building work, training for adults, holiday clubs, counselling",
+   "writing_restrictions": {
+    "ai_drafting": "unknown",
+    "third_party_writers": "unknown",
+    "notes": "The person leading the project should complete the form"
+   },
+   "other_criteria": [
+    {
+     "description": "The grant must be crucial to the project going ahead",
+     "requires_confirmation": true
+    }
+   ],
+   "categories": [
+    "arts",
+    "music",
+    "dance",
+    "sport",
+    "stem"
+   ],
+   "workload": "moderate",
+   "official_source_url": "https://www.bluesparkfoundation.org.uk/applying-for-a-grant/",
+   "application_url": "https://www.bluesparkfoundation.org.uk/grant-application-form/",
+   "evidence": [
+    {
+     "url": "https://www.bluesparkfoundation.org.uk/applying-for-a-grant/",
+     "quote": "next review of applications will take place in February 2027",
+     "accessed": "2026-12-21"
+    }
+   ],
+   "researcher_confidence": "high",
+   "notes": null
+  },
+  {
+   "grant_name": "Local Member Grants",
+   "funder_name": "Lancashire County Council",
+   "funder_type": "local_authority",
+   "description": null,
+   "status": "rolling",
+   "award": {
+    "min": 100,
+    "max": 2000,
+    "currency": "GBP",
+    "type": "cash",
+    "notes": null
+   },
+   "dates": {
+    "opening": null,
+    "closing": null,
+    "is_rolling": true,
+    "notes": "No deadline given; apply at least a month before the project. Depends on the councillor's remaining budget (£2,000 a year)"
+   },
+   "geography": {
+    "scope": "county",
+    "areas": [
+     "Lancashire"
+    ],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": null
+   },
+   "eligible_phases": [],
+   "eligible_school_types": null,
+   "eligible_applicant_types": [
+    "pta",
+    "community_group",
+    "charity"
+   ],
+   "fsm_pp_deprivation": {
+    "fsm_min_percent": null,
+    "pp_min_percent": null,
+    "deprivation": "unknown",
+    "notes": null
+   },
+   "match_funding": {
+    "required": "unknown",
+    "notes": null
+   },
+   "eligible_expenditure": null,
+   "excluded_expenditure": "Running costs, salaries, retrospective costs, political or religious activity",
+   "writing_restrictions": {
+    "ai_drafting": "unknown",
+    "third_party_writers": "unknown",
+    "notes": "Nothing stated on the funder's page"
+   },
+   "other_criteria": [
+    {
+     "description": "Schools cannot apply: the PTA or Friends group must",
+     "requires_confirmation": true
+    },
+    {
+     "description": "PTA needs a constitution or rules, its own bank account and two unrelated signatories",
+     "requires_confirmation": true
+    }
+   ],
+   "categories": [
+    "community",
+    "equipment"
+   ],
+   "workload": "low",
+   "official_source_url": "https://www.lancashire.gov.uk/council/grants/local-member-grants-scheme/",
+   "application_url": null,
+   "evidence": [
+    {
+     "url": "https://www.lancashire.gov.uk/council/grants/local-member-grants-scheme/",
+     "quote": "we can fund parent, teachers and friends associations",
+     "accessed": "2026-12-21"
+    }
+   ],
+   "researcher_confidence": "medium",
+   "notes": null
+  },
+  {
+   "grant_name": "Champion Grants Scheme",
+   "funder_name": "Lancashire County Council",
+   "funder_type": "local_authority",
+   "description": null,
+   "status": "unknown",
+   "award": {
+    "min": 100,
+    "max": null,
+    "currency": "GBP",
+    "type": "cash",
+    "notes": "No maximum stated, but each Champion has £12,500 to spend"
+   },
+   "dates": {
+    "opening": null,
+    "closing": null,
+    "is_rolling": null,
+    "notes": "Page does not say whether it is open now"
+   },
+   "geography": {
+    "scope": "county",
+    "areas": [
+     "Lancashire"
+    ],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": null
+   },
+   "eligible_phases": [],
+   "eligible_school_types": null,
+   "eligible_applicant_types": [
+    "pta",
+    "community_group",
+    "charity"
+   ],
+   "fsm_pp_deprivation": {
+    "fsm_min_percent": null,
+    "pp_min_percent": null,
+    "deprivation": "unknown",
+    "notes": null
+   },
+   "match_funding": {
+    "required": "unknown",
+    "notes": null
+   },
+   "eligible_expenditure": null,
+   "excluded_expenditure": null,
+   "writing_restrictions": {
+    "ai_drafting": "unknown",
+    "third_party_writers": "unknown",
+    "notes": "Nothing stated on the funder's page"
+   },
+   "other_criteria": [
+    {
+     "description": "Schools cannot apply: the PTA or Friends group must",
+     "requires_confirmation": true
+    },
+    {
+     "description": "Project must support the aims of one of the council's Champions",
+     "requires_confirmation": true
+    }
+   ],
+   "categories": [
+    "community"
+   ],
+   "workload": null,
+   "official_source_url": "https://lancashire.gov.uk/community/grants-and-funding/champion-grants-scheme",
+   "application_url": null,
+   "evidence": [
+    {
+     "url": "https://lancashire.gov.uk/community/grants-and-funding/champion-grants-scheme",
+     "quote": "we can fund parent, teachers and friends' associations",
+     "accessed": "2026-12-21"
+    }
+   ],
+   "researcher_confidence": "medium",
+   "notes": "Not in either original report"
+  },
+  {
+   "grant_name": "National Lottery Awards for All England",
+   "funder_name": "The National Lottery Community Fund",
+   "funder_type": "lottery",
+   "description": null,
+   "status": "rolling",
+   "award": {
+    "min": 300,
+    "max": 20000,
+    "currency": "GBP",
+    "type": "cash",
+    "notes": null
+   },
+   "dates": {
+    "opening": null,
+    "closing": null,
+    "is_rolling": true,
+    "notes": "Decision in 16 weeks; projects up to 2 years"
+   },
+   "geography": {
+    "scope": "england",
+    "areas": [
+     "England"
+    ],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": null
+   },
+   "eligible_phases": null,
+   "eligible_school_types": null,
+   "eligible_applicant_types": [
+    "school",
+    "community_group",
+    "charity",
+    "local_authority"
+   ],
+   "fsm_pp_deprivation": {
+    "fsm_min_percent": null,
+    "pp_min_percent": null,
+    "deprivation": "unknown",
+    "notes": null
+   },
+   "match_funding": {
+    "required": "unknown",
+    "notes": null
+   },
+   "eligible_expenditure": "Community projects, equipment, one-off events, staff and transport costs",
+   "excluded_expenditure": "Support for schoolwork during school hours, costs already paid",
+   "writing_restrictions": {
+    "ai_drafting": "permitted",
+    "third_party_writers": "prohibited",
+    "notes": "AI tools allowed if accurate and your own work. Bid writers and consultants are not"
+   },
+   "other_criteria": [
+    {
+     "description": "Must mainly benefit and involve the communities around the school",
+     "requires_confirmation": true
+    },
+    {
+     "description": "No other live grant from this programme",
+     "requires_confirmation": true
+    }
+   ],
+   "categories": [
+    "community"
+   ],
+   "workload": "high",
+   "official_source_url": "https://www.tnlcommunityfund.org.uk/funding/funding-programmes/national-lottery-awards-for-all-england",
+   "application_url": null,
+   "evidence": [
+    {
+     "url": "https://www.tnlcommunityfund.org.uk/funding/funding-programmes/national-lottery-awards-for-all-england",
+     "quote": "We do not accept applications written by private businesses, consultants or bid writers",
+     "accessed": "2026-12-21"
+    }
+   ],
+   "researcher_confidence": "high",
+   "notes": null
+  },
+  {
+   "grant_name": "Partnership Grants",
+   "funder_name": "Royal Society",
+   "funder_type": "national_charity",
+   "description": null,
+   "status": "upcoming",
+   "award": {
+    "min": 1500,
+    "max": 3000,
+    "currency": "GBP",
+    "type": "cash",
+    "notes": "Choice of £1,500 or £3,000"
+   },
+   "dates": {
+    "opening": null,
+    "closing": null,
+    "is_rolling": null,
+    "notes": "Opens February 2027; deadlines at the end of April, early July and end of November"
+   },
+   "geography": {
+    "scope": "uk",
+    "areas": [
+     "United Kingdom"
+    ],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": null
+   },
+   "eligible_phases": [
+    "primary",
+    "middle",
+    "secondary",
+    "all_through",
+    "special",
+    "post_16"
+   ],
+   "eligible_school_types": null,
+   "eligible_applicant_types": [
+    "school"
+   ],
+   "fsm_pp_deprivation": {
+    "fsm_min_percent": null,
+    "pp_min_percent": null,
+    "deprivation": "unknown",
+    "notes": null
+   },
+   "match_funding": {
+    "required": "unknown",
+    "notes": null
+   },
+   "eligible_expenditure": null,
+   "excluded_expenditure": null,
+   "writing_restrictions": {
+    "ai_drafting": "unknown",
+    "third_party_writers": "unknown",
+    "notes": "Nothing stated on the funder's page"
+   },
+   "other_criteria": [
+    {
+     "description": "Needs a STEM professional from industry or academia as a partner",
+     "requires_confirmation": true
+    },
+    {
+     "description": "Must be an investigative STEM project",
+     "requires_confirmation": true
+    }
+   ],
+   "categories": [
+    "stem"
+   ],
+   "workload": "high",
+   "official_source_url": "https://royalsociety.org/grants/partnership-grants/",
+   "application_url": null,
+   "evidence": [
+    {
+     "url": "https://royalsociety.org/grants/partnership-grants/",
+     "quote": "The 2027 round will open in February",
+     "accessed": "2026-12-21"
+    }
+   ],
+   "researcher_confidence": "high",
+   "notes": null
+  },
+  {
+   "grant_name": "Movement Fund",
+   "funder_name": "Sport England",
+   "funder_type": "government",
+   "description": null,
+   "status": "rolling",
+   "award": {
+    "min": 300,
+    "max": 15000,
+    "currency": "GBP",
+    "type": "cash",
+    "notes": "Grants or crowdfunding pledges"
+   },
+   "dates": {
+    "opening": null,
+    "closing": null,
+    "is_rolling": true,
+    "notes": "No deadline shown; projects can run for up to 12 months"
+   },
+   "geography": {
+    "scope": "england",
+    "areas": [
+     "England"
+    ],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": null
+   },
+   "eligible_phases": null,
+   "eligible_school_types": null,
+   "eligible_applicant_types": [
+    "school",
+    "charity",
+    "community_group",
+    "local_authority"
+   ],
+   "fsm_pp_deprivation": {
+    "fsm_min_percent": null,
+    "pp_min_percent": null,
+    "deprivation": "unknown",
+    "notes": null
+   },
+   "match_funding": {
+    "required": "unknown",
+    "notes": null
+   },
+   "eligible_expenditure": "Projects getting inactive people more active",
+   "excluded_expenditure": "Projects mainly for under-5s; performance dance",
+   "writing_restrictions": {
+    "ai_drafting": "unknown",
+    "third_party_writers": "unknown",
+    "notes": "Nothing stated on the funder's page"
+   },
+   "other_criteria": [
+    {
+     "description": "Must benefit the wider community, not just the school",
+     "requires_confirmation": true
+    },
+    {
+     "description": "Formal governing document needed",
+     "requires_confirmation": true
+    }
+   ],
+   "categories": [
+    "sport",
+    "community"
+   ],
+   "workload": "high",
+   "official_source_url": "https://www.sportengland.org/funding-and-campaigns/our-funding/movement-fund",
+   "application_url": null,
+   "evidence": [
+    {
+     "url": "https://www.sportengland.org/funding-and-campaigns/our-funding/movement-fund",
+     "quote": null,
+     "accessed": "2026-12-21"
+    }
+   ],
+   "researcher_confidence": "medium",
+   "notes": null
+  },
+  {
+   "grant_name": "Community Programme",
+   "funder_name": "Wickes",
+   "funder_type": "business",
+   "description": null,
+   "status": "rolling",
+   "award": {
+    "min": null,
+    "max": null,
+    "currency": "GBP",
+    "type": "equipment",
+    "notes": "Donated products; no value stated"
+   },
+   "dates": {
+    "opening": null,
+    "closing": null,
+    "is_rolling": true,
+    "notes": "No deadline shown"
+   },
+   "geography": {
+    "scope": "uk",
+    "areas": [
+     "United Kingdom"
+    ],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": null
+   },
+   "eligible_phases": [
+    "nursery",
+    "primary",
+    "middle",
+    "secondary",
+    "all_through",
+    "special",
+    "post_16"
+   ],
+   "eligible_school_types": null,
+   "eligible_applicant_types": [
+    "school",
+    "charity",
+    "community_group"
+   ],
+   "fsm_pp_deprivation": {
+    "fsm_min_percent": null,
+    "pp_min_percent": null,
+    "deprivation": "unknown",
+    "notes": null
+   },
+   "match_funding": {
+    "required": "unknown",
+    "notes": null
+   },
+   "eligible_expenditure": "Materials for maintaining or renovating community spaces, including school grounds",
+   "excluded_expenditure": "Resale, raffles, personal or commercial use",
+   "writing_restrictions": {
+    "ai_drafting": "unknown",
+    "third_party_writers": "unknown",
+    "notes": "Nothing stated on the funder's page"
+   },
+   "other_criteria": [
+    {
+     "description": "Ask the manager of your local store",
+     "requires_confirmation": true
+    }
+   ],
+   "categories": [
+    "grounds",
+    "equipment",
+    "community"
+   ],
+   "workload": "low",
+   "official_source_url": "https://www.wickes.co.uk/community-programme",
+   "application_url": null,
+   "evidence": [
+    {
+     "url": "https://www.wickes.co.uk/community-programme",
+     "quote": "support local good causes with donations of essential products and materials",
+     "accessed": "2026-12-21"
+    }
+   ],
+   "researcher_confidence": "high",
+   "notes": null
+  },
+  {
+   "grant_name": "Funding for Schools",
+   "funder_name": "LoveReading4Kids",
+   "funder_type": "business",
+   "description": null,
+   "status": "rolling",
+   "award": {
+    "min": 1000,
+    "max": 5000,
+    "currency": "GBP",
+    "type": "in_kind",
+    "notes": "Spent on books"
+   },
+   "dates": {
+    "opening": null,
+    "closing": null,
+    "is_rolling": true,
+    "notes": "No deadline; demand is described as extremely high"
+   },
+   "geography": {
+    "scope": "uk",
+    "areas": [
+     "United Kingdom"
+    ],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": null
+   },
+   "eligible_phases": [
+    "nursery",
+    "primary",
+    "middle",
+    "secondary",
+    "all_through",
+    "special"
+   ],
+   "eligible_school_types": [
+    "community",
+    "voluntary_controlled",
+    "voluntary_aided",
+    "foundation",
+    "academy",
+    "free_school",
+    "special"
+   ],
+   "eligible_applicant_types": [
+    "school"
+   ],
+   "fsm_pp_deprivation": {
+    "fsm_min_percent": null,
+    "pp_min_percent": null,
+    "deprivation": "priority",
+    "notes": "Considers income or cultural deprivation, FSM, IDACI and literacy levels, with evidence"
+   },
+   "match_funding": {
+    "required": "unknown",
+    "notes": null
+   },
+   "eligible_expenditure": "Books for reading for pleasure",
+   "excluded_expenditure": "Textbooks and curriculum books",
+   "writing_restrictions": {
+    "ai_drafting": "unknown",
+    "third_party_writers": "unknown",
+    "notes": "Nothing stated on the funder's page"
+   },
+   "other_criteria": [
+    {
+     "description": "The school must apply, not the PTA",
+     "requires_confirmation": true
+    }
+   ],
+   "categories": [
+    "reading"
+   ],
+   "workload": "low",
+   "official_source_url": "https://www.lovereading4kids.co.uk/the-lovereading4kids-funding-for-schools-scheme",
+   "application_url": null,
+   "evidence": [
+    {
+     "url": "https://www.lovereading4kids.co.uk/the-lovereading4kids-funding-for-schools-scheme",
+     "quote": "Schools can apply for funding of between £1,000 and £5,000",
+     "accessed": "2026-12-21"
+    }
+   ],
+   "researcher_confidence": "high",
+   "notes": null
+  },
+  {
+   "grant_name": "Libraries for Primaries",
+   "funder_name": "Libraries for Primaries",
+   "funder_type": "national_charity",
+   "description": "Run by the National Literacy Trust. Free, fully funded programme to create or improve a school library.",
+   "status": "open",
+   "award": {
+    "min": null,
+    "max": null,
+    "currency": "GBP",
+    "type": "in_kind",
+    "notes": "Books, furniture, resources and training; no cash value stated"
+   },
+   "dates": {
+    "opening": null,
+    "closing": null,
+    "is_rolling": null,
+    "notes": "Expressions of interest open for the 2026-27 school year; no closing date shown"
+   },
+   "geography": {
+    "scope": "england",
+    "areas": [
+     "England"
+    ],
+    "excluded_areas": [],
+    "priority_areas": [],
+    "notes": null
+   },
+   "eligible_phases": [
+    "primary"
+   ],
+   "eligible_school_types": [
+    "community",
+    "voluntary_controlled",
+    "voluntary_aided",
+    "foundation",
+    "academy",
+    "free_school",
+    "special"
+   ],
+   "eligible_applicant_types": [
+    "school"
+   ],
+   "fsm_pp_deprivation": {
+    "fsm_min_percent": null,
+    "pp_min_percent": null,
+    "deprivation": "unknown",
+    "notes": null
+   },
+   "match_funding": {
+    "required": "unknown",
+    "notes": null
+   },
+   "eligible_expenditure": null,
+   "excluded_expenditure": null,
+   "writing_restrictions": {
+    "ai_drafting": "unknown",
+    "third_party_writers": "unknown",
+    "notes": "Nothing stated on the funder's page"
+   },
+   "other_criteria": [
+    {
+     "description": "Only 'eligible' schools: the page does not list the criteria",
+     "requires_confirmation": true
+    }
+   ],
+   "categories": [
+    "reading"
+   ],
+   "workload": "low",
+   "official_source_url": "https://www.librariesforprimaries.org.uk/schools",
+   "application_url": null,
+   "evidence": [
+    {
+     "url": "https://www.librariesforprimaries.org.uk/",
+     "quote": "a fully funded programme and free to join",
+     "accessed": "2026-12-21"
+    }
+   ],
+   "researcher_confidence": "high",
+   "notes": null
+  }
+ ]
+}
