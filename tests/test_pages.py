@@ -115,3 +115,11 @@ def test_coverage_matrix_does_not_query_per_area(app):
     event.listen(db.engine, "before_cursor_execute", lambda *a: seen.append(a[2]))
     build_matrix()
     assert len(seen) <= 14, len(seen)
+
+
+def test_unknown_phases_are_shown_as_unknown_not_hidden(admin_client, app):
+    import re
+    _import_both(admin_client)
+    r = _rec("A", "Alice's WonderDance Foundation")
+    page = admin_client.get(f"/admin/research/records/{r.id}").get_data(as_text=True)
+    assert re.search(r"School phases</dt><dd[^>]*>unknown", page)
