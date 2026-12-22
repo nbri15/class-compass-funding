@@ -4,14 +4,18 @@ from flask import Blueprint, abort, flash, redirect, render_template, request, u
 
 from .. import vocab
 from ..extensions import db
-from ..matching import match_school
-from ..models import FundingReport, Plan, School, SchoolMatch, Trust
+from ..matching import live_opportunities, match_school, profile_gaps, summarise
+from ..models import FundingReport, Plan, School, Trust, User
 from ..reports import build_report
-from ..schools_import import PROFILE_FIELDS, import_gias_csv, resolve_school_area, set_field
+from ..schools_import import (PROFILE_FIELDS, GiasUnavailable, fetch_gias, import_gias_csv, resolve_school_area,
+                              set_field)
 from ..security import admin_required, audit
 from .helpers import f_date, f_int, f_num, f_str, f_tri_bool
 
 bp = Blueprint("schools", __name__, url_prefix="/admin/schools")
+
+
+PER_PAGE = 50
 
 
 @bp.route("/")
@@ -19,9 +23,22 @@ bp = Blueprint("schools", __name__, url_prefix="/admin/schools")
 def index():
     q = School.query
     s = request.args.get("q", "").strip()
+    show = request.args.get("show", "")
     if s:
-        q = q.filter((School.name.ilike(f"%{s}%")) | (School.urn == s))
-    return render_template("schools/index.html", rows=q.order_by(School.name).limit(300).all(), q=s)
+        q = q.filter((School.name.ilike(f"%{s}%")) | (School.urn == s) | (School.district.ilike(f"%{s}%")))
+    if show == "gaps":
+        q = q.filter(School.area_id.is_(None) | School.phase.is_(None) | School.fsm_percent.is_(None)
+                     | School.pp_percent.is_(None) | School.has_pta.is_(None))
+    elif show == "using":
+        q = q.filter(School.id.in_(db.session.query(User.school_id).filter(User.school_id.isnot(None)))
+                     | (School.pilot_access_until >= date.today()))
+    page = max(request.args.get("page", 1, type=int), 1)
+    total = q.count()
+    rows = q.order_by(School.name, School.id).offset((page - 1) * PER_PAGE).limit(PER_PAGE).all()
+    opps = live_opportunities()
+    return render_template("schools/index.html", rows=rows, q=s, show=show, page=page, total=total,
+                           pages=max(1, -(-total // PER_PAGE)), counts=summarise(rows, opps), live=len(opps),
+                           gaps={r.id: profile_gaps(r) for r in rows})
 
 
 FIELD_READERS = {
@@ -81,22 +98,12 @@ def edit(sid=None):
 @admin_required
 def detail(sid):
     s = db.session.get(School, sid) or abort(404)
-    matches = (SchoolMatch.query.filter_by(school_id=sid).all())
     order = vocab.MATCH_CLASSES
-    matches.sort(key=lambda m: (order.index(m.classification), m.opportunity.closing_date or date.max))
+    matches = [{"o": o, **d} for o, d in match_school(s, persist=False)]
+    matches.sort(key=lambda m: (m["o"].publication_status != "published", order.index(m["classification"]),
+                                m["o"].closing_date or date.max))
     reports = FundingReport.query.filter_by(school_id=sid).order_by(FundingReport.generated_at.desc()).limit(10).all()
-    return render_template("schools/detail.html", s=s, matches=matches, reports=reports)
-
-
-@bp.post("/<int:sid>/match")
-@admin_required
-def run_match(sid):
-    s = db.session.get(School, sid) or abort(404)
-    res = match_school(s)
-    audit("school.matched", s, {"opportunities": len(res)})
-    db.session.commit()
-    flash(f"Matched against {len(res)} opportunities (including unverified records — admin view only).", "success")
-    return redirect(url_for("schools.detail", sid=sid))
+    return render_template("schools/detail.html", s=s, matches=matches, reports=reports, gaps=profile_gaps(s))
 
 
 @bp.post("/<int:sid>/report")
@@ -114,19 +121,28 @@ def make_report(sid):
 @admin_required
 def gias():
     if request.method == "POST":
+        la = f_str("la") or "Lancashire"
         up = request.files.get("file")
-        if not up or not up.filename.lower().endswith(".csv"):
-            flash("Upload the GIAS establishment CSV.", "danger")
-            return redirect(url_for("schools.gias"))
-        raw = up.read()
         try:
-            text = raw.decode("utf-8-sig")
-        except UnicodeDecodeError:
-            text = raw.decode("cp1252", errors="replace")
-        c, u, sk, errs = import_gias_csv(text, la_filter=f_str("la"))
-        audit("school.gias_import", None, {"created": c, "updated": u, "skipped": sk, "errors": len(errs)})
+            if up and up.filename:
+                if not up.filename.lower().endswith(".csv"):
+                    raise GiasUnavailable("that file is not a CSV")
+                raw = up.read()
+                try:
+                    text = raw.decode("utf-8-sig")
+                except UnicodeDecodeError:
+                    text = raw.decode("cp1252", errors="replace")
+                c, u, sk, errs = import_gias_csv(text, la_filter=la, primary_only=True)
+            else:
+                c, u, sk, errs = fetch_gias(la)
+        except GiasUnavailable as e:
+            db.session.rollback()
+            flash(f"Schools were not loaded: {e}.", "danger")
+            return redirect(url_for("schools.gias"))
+        audit("school.gias_import", None, {"la": la, "created": c, "updated": u, "errors": len(errs)})
         db.session.commit()
-        flash(f"GIAS import: {c} created, {u} updated, {sk} skipped, {len(errs)} errors.", "success")
+        flash(f"{la}: {c} primary schools added, {u} updated. They are matched already.",
+              "success" if c or u else "warning")
         for e in errs[:10]:
             flash(e, "warning")
         return redirect(url_for("schools.index"))

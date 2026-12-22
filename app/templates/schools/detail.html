@@ -2,7 +2,6 @@
 {% block content %}
 <div class="d-flex justify-content-between flex-wrap gap-2"><div><h1 class="h4 mb-0">{{ s.name }}</h1><div class="text-muted small">URN {{ s.urn or '—' }} · {{ s.area.name if s.area else 'area not resolved' }} · plan {{ s.effective_plan() }}{% if s.pilot_access_until %} (pilot until {{ s.pilot_access_until|fmt_date }}){% endif %}</div></div>
 <div class="d-flex gap-2 align-items-start"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('schools.edit', sid=s.id) }}">Edit profile</a>
-<form method="post" action="{{ url_for('schools.run_match', sid=s.id) }}">{{ csrf() }}<button class="btn btn-sm btn-primary">Run matching</button></form>
 <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('portal.dashboard', sid=s.id) }}">School's view</a></div></div>
 <div class="row g-3 mt-1">
 <div class="col-lg-5"><div class="card p-3"><h2 class="h6">Profile and provenance</h2><table class="table table-sm small mb-0">
@@ -15,9 +14,9 @@
 <select class="form-select form-select-sm my-2 w-auto" name="report_type"><option value="full">Full report</option><option value="weekly">Weekly summary</option></select>
 <button class="btn btn-sm btn-primary">Generate report</button></form>
 <ul class="small mt-2 mb-0">{% for r in reports %}<li><a href="{{ url_for('portal.report', rid=r.id) }}">{{ r.generated_at.strftime('%d %b %Y %H:%M') }} — {{ r.report_type }}{% if r.includes_unverified %} (admin draft){% endif %}</a></li>{% endfor %}</ul></div></div>
-<div class="col-lg-7"><div class="card p-3"><h2 class="h6">Matches (admin view — includes unverified records)</h2>
-{% if not matches %}<p class="small text-muted">Click "Run matching".</p>{% endif %}
-<table class="table table-sm small mb-0">{% for m in matches %}<tr><td>{{ mbadge(m.classification) }}</td><td><a href="{{ url_for('opps.detail', oid=m.opportunity_id) }}">{{ m.opportunity.name }}</a> {{ vbadge(m.opportunity.verification_status) }}<div class="small-muted">{{ m.opportunity.funder.name }} · {{ m.opportunity|award_range }} · closes {{ m.opportunity.closing_date|fmt_date }}</div>
-{% if m.blockers %}<div class="text-danger">{{ m.blockers|join(' ') }}</div>{% endif %}{% if m.missing_info %}<div class="text-warning-emphasis">Missing: {{ m.missing_info|join(' ') }}</div>{% endif %}</td></tr>{% endfor %}</table>
-{% if matches %}<div class="small-muted mt-2">Computed {{ matches[0].computed_at|fmt_date }} with {{ matches[0].rules_version }}.</div>{% endif %}</div></div></div>
+<div class="col-lg-7">{% if gaps %}<div class="alert alert-warning small">Still needed for reliable matching: <strong>{{ gaps|join(', ') }}</strong>. <a href="{{ url_for('schools.edit', sid=s.id) }}">Add them</a></div>{% endif %}
+<div class="card p-3"><h2 class="h6">Funding matches, worked out just now</h2>
+<p class="small-muted">Grants marked "not live" are waiting to be checked and the school can't see them.</p>
+<table class="table table-sm small mb-0">{% for m in matches %}<tr><td>{{ mbadge(m.classification) }}</td><td><a href="{{ url_for('opps.detail', oid=m.o.id) }}">{{ m.o.name }}</a>{% if m.o.publication_status != 'published' %} <span class="badge text-bg-secondary">not live</span>{% endif %}<div class="small-muted">{{ m.o.funder.name }} · {{ m.o|award_range }} · {{ ('closes ' ~ (m.o.closing_date|fmt_date)) if m.o.closing_date else 'no closing date' }}</div>
+{% if m.blockers %}<div class="text-danger">{{ m.blockers|join(' ') }}</div>{% endif %}{% if m.missing %}<div class="text-warning-emphasis">Missing: {{ m.missing|join(' ') }}</div>{% endif %}</td></tr>{% else %}<tr><td class="text-muted">No grants in the database yet.</td></tr>{% endfor %}</table></div></div></div>
 {% endblock %}

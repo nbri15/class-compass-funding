@@ -41,7 +41,7 @@ def test_full_import_review_flow_via_http(admin_client, app):
     b2 = ImportBatch.query.order_by(ImportBatch.id.desc()).first()
     assert admin_client.get(f"/admin/research/imports/compare?batch={b.id}&batch={b2.id}").status_code == 200
     s = School.query.filter_by(urn="119397").first()
-    admin_client.post(f"/admin/schools/{s.id}/match")
+    assert "Funding matches" in admin_client.get(f"/admin/schools/{s.id}").get_data(as_text=True)
     r = admin_client.post(f"/admin/schools/{s.id}/report", data={"include_unverified": "1"}, follow_redirects=True)
     assert "ADMIN DRAFT" in r.get_data(as_text=True)
 

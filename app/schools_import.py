@@ -1,15 +1,18 @@
 """School profile helpers and GIAS (Get Information About Schools) CSV import.
 
-GIAS offers a downloadable establishment CSV ("edubasealldata"). Download it yourself from
-https://get-information-schools.service.gov.uk/Downloads and upload it here; we import school-level
-fields only. No pupil records are ever stored.
+The official daily CSV (Open Government Licence) is either fetched by the site itself or uploaded from
+https://get-information-schools.service.gov.uk/Downloads ("State-funded school fields"). School-level fields
+only: no pupil records are ever stored.
 """
 import csv
 import io
-from datetime import date
+from datetime import date, timedelta
+
+import requests
+from urllib3.exceptions import HTTPError
 
 from .extensions import db
-from .models import GeographicArea, School
+from .models import GeographicArea, School, Setting
 from .vocab import GIAS_PHASE_MAP, GIAS_TYPE_MAP
 
 GIAS_COLS = {
@@ -41,50 +44,111 @@ def resolve_school_area(school):
     return None
 
 
-def import_gias_csv(text, only_open=True, la_filter=None, limit=None):
-    """Upsert schools by URN. Returns (created, updated, skipped, errors)."""
-    reader = csv.DictReader(io.StringIO(text))
-    missing = [c for c in (GIAS_COLS["urn"], GIAS_COLS["name"]) if c not in (reader.fieldnames or [])]
-    if missing:
-        return 0, 0, 0, [f"Missing GIAS columns: {', '.join(missing)}"]
+GIAS_BASE = "https://ea-edubase-api-prod.azurewebsites.net/edubase/downloads/public/"
+PRIMARY_PHASES = {"primary", "middle deemed primary"}
+
+
+class GiasUnavailable(Exception):
+    pass
+
+
+def _whole(v):
+    return int(v) if v.isdigit() else None
+
+
+def _percent(v):
+    v = v.rstrip("%")
+    return float(v) if v.replace(".", "", 1).isdigit() else None
+
+
+CONVERT = {
+    "name": ("name", lambda v: v or None),
+    "urn": ("urn", lambda v: v or None),
+    "postcode": ("postcode", lambda v: v.upper() or None),
+    "local_authority": ("la", lambda v: v or None),
+    "district": ("district", lambda v: v or None),
+    "phase": ("phase", lambda v: GIAS_PHASE_MAP.get(v.lower())),
+    "school_type": ("type", lambda v: GIAS_TYPE_MAP.get(v.lower(), "other") if v else None),
+    "pupils": ("pupils", _whole),
+    "fsm_percent": ("fsm_pct", _percent),
+    "religious_character": ("religion", lambda v: None if v.lower() in ("", "does not apply", "none") else v),
+}
+
+
+def import_gias_csv(text, only_open=True, la_filter=None, limit=None, primary_only=False, source=None):
+    """Upsert schools by URN from CSV text or an open text stream. Returns (created, updated, skipped, errors).
+
+    Never overwrites a detail the school supplied, and never replaces a known value with a blank.
+    """
+    reader = csv.DictReader(io.StringIO(text) if isinstance(text, str) else text)
+    missing = [c for c in GIAS_COLS.values() if c not in (reader.fieldnames or [])]
+    if missing:  # the government warns that columns can change: stop rather than import half a record
+        return 0, 0, 0, [f"Missing GIAS columns: {', '.join(missing)}. Nothing was imported."]
     created = updated = skipped = 0
     errors = []
-    source = f"GIAS extract uploaded {date.today().isoformat()}"
+    source = source or f"GIAS file uploaded {date.today().isoformat()}"
+    areas = {a.name.lower(): a for a in GeographicArea.query.all()}
+    known = {s.urn: s for s in School.query.all() if s.urn}
     for i, row in enumerate(reader, start=2):
         if limit and created + updated >= limit:
             break
-        if only_open and row.get(GIAS_COLS["status"], "Open").lower().startswith("closed"):
+        cell = {k: (row.get(c) or "").strip() for k, c in GIAS_COLS.items()}
+        if (only_open and cell["status"].lower().startswith(("closed", "proposed"))) \
+                or (la_filter and cell["la"].lower() != la_filter.lower()) \
+                or (primary_only and cell["phase"].lower() not in PRIMARY_PHASES):
             skipped += 1
             continue
-        la = (row.get(GIAS_COLS["la"]) or "").strip()
-        if la_filter and la.lower() != la_filter.lower():
-            skipped += 1
+        if not cell["urn"].isdigit() or not cell["name"]:
+            errors.append(f"Row {i}: invalid URN or name ({cell['urn']!r})")
             continue
-        urn = (row.get(GIAS_COLS["urn"]) or "").strip()
-        if not urn.isdigit():
-            errors.append(f"Row {i}: invalid URN {urn!r}")
-            continue
-        s = School.query.filter_by(urn=urn).first()
+        s = known.get(cell["urn"])
         is_new = s is None
         if is_new:
-            s = School(urn=urn, name=row.get(GIAS_COLS["name"]).strip(), provenance={})
+            s = School(urn=cell["urn"], name=cell["name"], provenance={}, plan_code="free")
             db.session.add(s)
-        set_field(s, "name", row.get(GIAS_COLS["name"]).strip(), "public_verified", source)
-        set_field(s, "urn", urn, "public_verified", source)
-        for field, col, conv in (
-            ("postcode", "postcode", lambda v: v.upper() or None),
-            ("local_authority", "la", lambda v: v or None),
-            ("district", "district", lambda v: v or None),
-            ("phase", "phase", lambda v: GIAS_PHASE_MAP.get(v.lower(), "other") if v else None),
-            ("school_type", "type", lambda v: GIAS_TYPE_MAP.get(v.lower(), "other") if v else None),
-            ("pupils", "pupils", lambda v: int(v) if v.isdigit() else None),
-            ("fsm_percent", "fsm_pct", lambda v: float(v) if v.replace(".", "", 1).isdigit() else None),
-            ("religious_character", "religion", lambda v: None if v.lower() in ("", "does not apply", "none")
-             else v),
-        ):
-            raw = (row.get(GIAS_COLS[col]) or "").strip()
-            set_field(s, field, conv(raw), "public_verified", source)
-        resolve_school_area(s)
+            known[s.urn] = s
+        prov = dict(s.provenance or {})
+        for field, (col, conv) in CONVERT.items():
+            value = conv(cell[col])
+            if value is None or prov.get(field, {}).get("basis") == "school_supplied":
+                continue
+            setattr(s, field, value)
+            prov[field] = {"basis": "public_verified", "source": source, "recorded": date.today().isoformat()}
+        s.provenance = prov
+        area = areas.get((s.district or "").lower()) or areas.get((s.local_authority or "").lower())
+        if area is not None:
+            s.area = area
         created += is_new
         updated += not is_new
     return created, updated, skipped, errors
+
+
+def fetch_gias(la="Lancashire", today=None, get=requests.get):
+    """Fetch the latest official file of open state-funded schools and load one area's primary schools."""
+    today = today or date.today()
+    for back in range(4):  # each day's file appears during the morning
+        day = today - timedelta(days=back)
+        try:
+            r = get(f"{GIAS_BASE}edubaseallstatefunded{day:%Y%m%d}.csv", stream=True, timeout=(10, 60),
+                    allow_redirects=False)
+        except requests.RequestException as e:
+            raise GiasUnavailable(f"could not reach the government site ({e.__class__.__name__})")
+        with r:
+            if r.status_code != 200:
+                continue
+            r.raw.decode_content = True
+            r.raw.auto_close = False  # else the stream closes itself at the end, before the reader has finished
+            stream = io.TextIOWrapper(r.raw, encoding="cp1252", errors="replace", newline="")
+            try:
+                result = import_gias_csv(stream, la_filter=la, primary_only=True,
+                                         source=f"GIAS, {day:%d %b %Y}")
+            except (OSError, ValueError, csv.Error, HTTPError) as e:
+                db.session.rollback()
+                raise GiasUnavailable(f"the download broke off ({e.__class__.__name__})")
+        if result[3] and not (result[0] or result[1]):
+            raise GiasUnavailable(result[3][0])
+        if not (result[0] or result[1]):
+            raise GiasUnavailable(f"no open primary schools found for {la!r}")
+        Setting.set(f"gias_loaded:{la.lower()}", today.isoformat())
+        return result
+    raise GiasUnavailable("no recent schools file was available")

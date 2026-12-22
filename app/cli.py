@@ -41,6 +41,22 @@ def register_cli(app):
             click.echo(f"{fn}: {len(batch.records)} records staged ({bad} with errors, {dup} with duplicate "
                        f"candidates). Batch errors: {len(batch.errors or [])}")
         _import_checked()
+        _refresh_schools()
+
+    def _refresh_schools(la="Lancashire", every_days=30):
+        """Load the area's primary schools on deploy, at most monthly. A failure never stops the site."""
+        from .models import Setting
+        from .schools_import import fetch_gias
+        last = Setting.get(f"gias_loaded:{la.lower()}")
+        if app.config.get("TESTING") or (last and (date.today() - date.fromisoformat(last)).days < every_days):
+            return
+        try:
+            c, u, _, _ = fetch_gias(la)
+            db.session.commit()
+            click.echo(f"{la} schools: {c} added, {u} updated")
+        except Exception as e:
+            db.session.rollback()
+            click.echo(f"{la} schools not loaded: {e}")
 
     def _import_checked():
         """Import AI-checked grant files from checked/ once each, publishing those that pass the rules."""

@@ -1,10 +1,12 @@
 {% extends "base.html" %}{% from "_macros.html" import csrf with context %}
 {% block content %}
-<h1 class="h4">Import schools from Get Information About Schools</h1>
+<h1 class="h4">Load schools by area</h1>
 <div class="card p-3" style="max-width:720px">
-<ol class="small"><li>Download the establishment fields CSV from <a href="https://get-information-schools.service.gov.uk/Downloads" target="_blank" rel="noopener noreferrer">GIAS downloads</a>.</li><li>Upload it here. Schools are matched by URN; school-level public fields are marked “publicly verified”. Closed establishments are skipped.</li></ol>
+<p>Adds every open state-funded primary school in one local authority, using the government's Get Information About Schools register. Running it again updates them. Anything a school told you itself is kept.</p>
 <form method="post" enctype="multipart/form-data">{{ csrf() }}
-<input class="form-control mb-2" type="file" name="file" accept=".csv" required>
-<input class="form-control mb-2" name="la" value="Lancashire" placeholder="Local authority filter (blank = all)">
-<button class="btn btn-primary">Import</button></form></div>
+<label class="form-label" for="la">Local authority</label>
+<input class="form-control mb-2" id="la" name="la" value="Lancashire" list="las"><datalist id="las"><option>Lancashire</option><option>Blackburn with Darwen</option><option>Blackpool</option></datalist>
+<p class="small-muted">Areas outside Lancashire, Blackburn with Darwen and Blackpool are not set up for local grants yet.</p>
+<button class="btn btn-primary">Load schools</button>
+<details class="mt-3"><summary class="small">If the automatic download fails</summary><p class="small mt-2">Download "State-funded school fields" from the <a href="https://get-information-schools.service.gov.uk/Downloads" target="_blank" rel="noopener noreferrer">government downloads page</a>, choose it here, then tap Load schools.</p><input class="form-control" type="file" name="file" accept=".csv"></details></form></div>
 {% endblock %}

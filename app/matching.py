@@ -185,6 +185,34 @@ def match_school(school, opportunities=None, today=None, persist=True):
     return out
 
 
+def live_opportunities():
+    """What schools can see: published and verified."""
+    return FundingOpportunity.query.filter_by(publication_status="published", verification_status="verified").all()
+
+
+def profile_gaps(school):
+    """Details still needed for reliable matching, in plain words."""
+    checks = [("area", school.area_id), ("phase", school.phase), ("FSM %", school.fsm_percent),
+              ("Pupil Premium %", school.pp_percent), ("PTA", school.has_pta)]
+    return [label for label, value in checks if value is None]
+
+
+def summarise(schools, opps=None, today=None):
+    """Match counts for many schools at once, worked out now. {school_id: {matches, upcoming, further, no}}"""
+    from .models import GeographicArea
+    areas = GeographicArea.query.all()  # noqa: F841  held so each school's area chain comes from memory
+    opps = live_opportunities() if opps is None else opps
+    out = {}
+    for s in schools:
+        n = {"matches": 0, "upcoming": 0, "further": 0, "no": 0}
+        for o in opps:
+            c = evaluate(s, o, today).classification()
+            n[{"strong": "matches", "potential": "matches", "upcoming": "upcoming",
+               "further_info": "further"}.get(c, "no")] += 1
+        out[s.id] = n
+    return out
+
+
 def match_all_schools(today=None):
     opps = FundingOpportunity.query.filter(FundingOpportunity.publication_status != "archived",
                                            FundingOpportunity.verification_status != "rejected").all()
