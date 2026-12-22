@@ -84,8 +84,14 @@ def test_fetch_falls_back_to_yesterday(app):
         urls.append(url)
         return Reply(404) if "20261222" in url else Reply(200, sheet(*ROWS))
     c, u, _, _ = fetch_gias("Lancashire", today=date(2026, 12, 22), get=get)
-    assert (c, u) == (1, 1) and urls[1].endswith("edubaseallstatefunded20261221.csv")
+    assert (c, u) == (1, 1) and urls[2].endswith("edubaseallstatefunded20261221.csv")
     assert "21 Dec 2026" in school("100001").provenance["name"]["source"]
+
+
+def test_fetch_uses_the_full_file_if_the_small_one_is_missing(app):
+    def get(url, **kw):
+        return Reply(200, sheet(*ROWS)) if "edubasealldata" in url else Reply(404)
+    assert fetch_gias(get=get)[:2] == (1, 1)
 
 
 def test_fetch_problems_are_reported_not_hidden(app):

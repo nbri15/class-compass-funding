@@ -26,7 +26,7 @@ See `docs/ARCHITECTURE.md` for the architecture, the full schema, the matching r
 - **Plans**: Free, Standard (£149), Pro (£249) and MAT, plus free pilot access. No payments.
 - **Both initial reports**: converted into the standard JSON (`seed_data/`) and staged automatically as two review batches.
 
-**Tests:** 80 automated tests pass (`python -m pytest -q`). They cover the specified matching rules, imports and errors, duplicate detection across the two reports, the publish and verify gates, access control, CSRF, lockout, monitoring, the job queue, retries and spend caps. Every admin page was also loaded under test. I also ran migrations, both seed imports, merging, matching and a production-mode login with gunicorn against a local PostgreSQL 16. It is now deployed on Render with Supabase (PostgreSQL 17).
+**Tests:** 81 automated tests pass (`python -m pytest -q`). They cover the specified matching rules, imports and errors, duplicate detection across the two reports, the publish and verify gates, access control, CSRF, lockout, monitoring, the job queue, retries and spend caps. Every admin page was also loaded under test. I also ran migrations, both seed imports, merging, matching and a production-mode login with gunicorn against a local PostgreSQL 16. It is now deployed on Render with Supabase (PostgreSQL 17).
 
 ## Run it on your Mac
 
@@ -82,4 +82,4 @@ Notes: free Render services sleep when idle, so the first request takes about 30
 
 ## Files
 
-`app/models.py` holds the schema. `app/matching.py` is the rules engine. `app/research/` covers the schema, prompts, importer, deduplication, coverage, providers and runner. `app/monitoring.py` is the source monitor. `app/views/` holds the routes and `app/templates/` the UI. `seed_data/` has both reports as JSON, built by `scripts/build_seed_data.py`. `tests/` holds the 80 tests, and `docs/ARCHITECTURE.md` the design. Deployment uses `render.yaml` and `.github/workflows/`.
+`app/models.py` holds the schema. `app/matching.py` is the rules engine. `app/research/` covers the schema, prompts, importer, deduplication, coverage, providers and runner. `app/monitoring.py` is the source monitor. `app/views/` holds the routes and `app/templates/` the UI. `seed_data/` has both reports as JSON, built by `scripts/build_seed_data.py`. `tests/` holds the 81 tests, and `docs/ARCHITECTURE.md` the design. Deployment uses `render.yaml` and `.github/workflows/`.

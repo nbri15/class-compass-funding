@@ -45,7 +45,7 @@ def register_cli(app):
 
     def _refresh_schools(la="Lancashire", every_days=30):
         """Load the area's primary schools on deploy, at most monthly. A failure never stops the site."""
-        from .models import Setting
+        from .models import ResearchLog, Setting
         from .schools_import import fetch_gias
         last = Setting.get(f"gias_loaded:{la.lower()}")
         if app.config.get("TESTING") or (last and (date.today() - date.fromisoformat(last)).days < every_days):
@@ -57,6 +57,8 @@ def register_cli(app):
         except Exception as e:
             db.session.rollback()
             click.echo(f"{la} schools not loaded: {e}")
+            db.session.add(ResearchLog(level="warning", message=f"{la} schools not loaded: {str(e)[:900]}"))
+            db.session.commit()
 
     def _import_checked():
         """Import AI-checked grant files from checked/ once each, publishing those that pass the rules."""

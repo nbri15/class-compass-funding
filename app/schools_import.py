@@ -45,6 +45,7 @@ def resolve_school_area(school):
 
 
 GIAS_BASE = "https://ea-edubase-api-prod.azurewebsites.net/edubase/downloads/public/"
+GIAS_FILES = ("edubaseallstatefunded", "edubasealldata")
 PRIMARY_PHASES = {"primary", "middle deemed primary"}
 
 
@@ -124,31 +125,34 @@ def import_gias_csv(text, only_open=True, la_filter=None, limit=None, primary_on
 
 
 def fetch_gias(la="Lancashire", today=None, get=requests.get):
-    """Fetch the latest official file of open state-funded schools and load one area's primary schools."""
+    """Fetch the latest official schools file and load one area's open primary schools.
+
+    Tries the smaller state-funded file, then the full national one, for today and the three days before.
+    """
     today = today or date.today()
+    tried = []
     for back in range(4):  # each day's file appears during the morning
         day = today - timedelta(days=back)
-        try:
-            r = get(f"{GIAS_BASE}edubaseallstatefunded{day:%Y%m%d}.csv", stream=True, timeout=(10, 60),
-                    allow_redirects=False)
-        except requests.RequestException as e:
-            raise GiasUnavailable(f"could not reach the government site ({e.__class__.__name__})")
-        with r:
-            if r.status_code != 200:
-                continue
-            r.raw.decode_content = True
-            r.raw.auto_close = False  # else the stream closes itself at the end, before the reader has finished
-            stream = io.TextIOWrapper(r.raw, encoding="cp1252", errors="replace", newline="")
+        for name in GIAS_FILES:
             try:
-                result = import_gias_csv(stream, la_filter=la, primary_only=True,
-                                         source=f"GIAS, {day:%d %b %Y}")
-            except (OSError, ValueError, csv.Error, HTTPError) as e:
-                db.session.rollback()
-                raise GiasUnavailable(f"the download broke off ({e.__class__.__name__})")
-        if result[3] and not (result[0] or result[1]):
-            raise GiasUnavailable(result[3][0])
-        if not (result[0] or result[1]):
-            raise GiasUnavailable(f"no open primary schools found for {la!r}")
-        Setting.set(f"gias_loaded:{la.lower()}", today.isoformat())
-        return result
-    raise GiasUnavailable("no recent schools file was available")
+                r = get(f"{GIAS_BASE}{name}{day:%Y%m%d}.csv", stream=True, timeout=(10, 60), allow_redirects=False,
+                        headers={"User-Agent": "ClassCompassFunding/1.0"})
+            except requests.RequestException as e:
+                raise GiasUnavailable(f"could not reach the government site ({e.__class__.__name__})")
+            with r:
+                if r.status_code != 200:
+                    tried.append(f"{name}{day:%Y%m%d}: {r.status_code}")
+                    continue
+                r.raw.decode_content = True
+                r.raw.auto_close = False  # else the stream closes at the end, before the reader has finished
+                stream = io.TextIOWrapper(r.raw, encoding="cp1252", errors="replace", newline="")
+                try:
+                    result = import_gias_csv(stream, la_filter=la, primary_only=True, source=f"GIAS, {day:%d %b %Y}")
+                except (OSError, ValueError, csv.Error, HTTPError) as e:
+                    db.session.rollback()
+                    raise GiasUnavailable(f"the download broke off ({e.__class__.__name__})")
+            if result[0] or result[1]:
+                Setting.set(f"gias_loaded:{la.lower()}", today.isoformat())
+                return result
+            tried.append(f"{name}{day:%Y%m%d}: " + (result[3][0] if result[3] else f"no open primaries for {la}"))
+    raise GiasUnavailable("no usable schools file. " + "; ".join(tried)[:600])
